@@ -1,53 +1,44 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class = "section">
-	<div class = "flex-between mb-3 flex-wrap gap-2">
-		<h1 class = "text-2xl">My Bookings</h1>
-		<div class = "flex gap-2 flex-wrap">
-			<button class = "btn btn-secondary btn-small filter-btn active" data-filter = "all">All</button>
-			<button class = "btn btn-secondary btn-small filter-btn" data-filter = "active">Active</button>
-			<button class = "btn btn-secondary btn-small filter-btn" data-filter = "past">Past</button>
-			<button class = "btn btn-secondary btn-small filter-btn" data-filter = "cancelled">Cancelled</button>
-		</div>
-		<div class = "search-box" style = "min-width: 200px;">
-			<input class = "form-control" id = "searchInput" placeholder = "Search bookings..." type = "text">
-			<i class = "fas fa-search"></i>
+<div class = "container section">
+	<div class = "page-header">
+		<h1><i class = "fas fa-ticket-alt"></i> My Bookings</h1>
+		<p class = "subtitle">Manage your upcoming flights and view past boarding passes</p>
+	</div>
+
+	<div class = "mb-4">
+		<h2 class = "mb-2">Active Bookings</h2>
+		<div id = "activeBookingsList" class = "grid grid-2">
+			<div class = "loading" style = "grid-column: 1 / -1;">
+				<i class = "fas fa-spinner fa-spin"></i>
+				<p>Loading active bookings...</p>
+			</div>
 		</div>
 	</div>
 
-	<div id = "bookingsAlerts">
-		<!-- Alerts will appear here -->
-	</div>
-
-	<div class = "grid grid-1" id = "bookingsList">
-		<div class = "loading">
-			<i class = "fas fa-spinner fa-spin"></i>
-			<p>Loading your bookings...</p>
+	<div class = "mt-4">
+		<h2 class = "mb-2">Archived Flights</h2>
+		<div id = "archivedBookingsList" class = "grid grid-2">
+			<div class = "loading" style = "grid-column: 1 / -1;">
+				<i class = "fas fa-spinner fa-spin"></i>
+				<p>Loading archived flights...</p>
+			</div>
 		</div>
 	</div>
 </div>
 
-<!-- Modal for booking details -->
-<div class = "modal" id = "bookingModal">
+<!-- Boarding Pass Modal -->
+<div id = "boardingPassModal" class = "modal">
 	<div class = "modal-content">
 		<div class = "modal-header">
-			<h2 id = "modalTitle">Booking Details</h2>
-			<button class = "modal-close" onclick = "closeModal()">&times;</button>
+			<h3>Boarding Pass</h3>
+			<button class = "modal-close" onclick = "closeBoardingPassModal()">&times;</button>
 		</div>
-		<div class = "modal-body" id = "modalBody">
-			<!-- Content will be loaded here -->
-		</div>
-		<div class = "modal-footer">
-			<button class = "btn btn-secondary" onclick = "closeModal()">Close</button>
-			<button class = "btn btn-danger" id = "cancelBookingBtn" style = "display: none;">Cancel Booking</button>
-			<button class = "btn btn-primary" id = "viewBoardingPassBtn" style = "display: none;">View Boarding Pass
-			</button>
-		</div>
+		<div class = "modal-body text-center" id = "boardingPassModalBody"></div>
+		<div class = "modal-footer" id = "boardingPassModalFooter"></div>
 	</div>
 </div>
-{% endblock %}
 
-{% block extra_js %}
 <script src = "/static/js/public/my-bookings.js"></script>
 {% endblock %}

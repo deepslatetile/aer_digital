@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 
 from flask import Blueprint, jsonify, request, session
@@ -210,6 +211,9 @@ def get_user_bookings():
 							"serve_class"       : str(booking_dict['serve_class']),
 							"pax_service"       : str(booking_dict['pax_service']) if booking_dict[
 								'pax_service'] else "",
+							"boarding_pass"     : str(booking_dict['boarding_pass']) if booking_dict.get(
+									'boarding_pass'
+									) else "default",
 							"note"              : str(booking_dict['note']) if booking_dict['note'] else "",
 							"valid"             : int(booking_dict['valid']),
 							"passenger_name"    : str(booking_dict['passenger_name']) if booking_dict[
@@ -358,4 +362,78 @@ def delete_user_booking(booking_id):
 
 	except Exception as e:
 		print(e)
+		return jsonify({"error": "Something went wrong"}), 500
+
+
+@bookings_bp.route('/get/archived-bookings', methods = ['GET'])
+@sanitize_response
+@limiter.limit("200/minute", key_func = get_user_key)
+@login_required
+@handle_db_utils(max_retries = 5)
+def get_user_archived_bookings():
+	try:
+		user_id = session['user_id']
+		db = get_db()
+		cursor = db.cursor(dictionary = True)
+
+		cursor.execute(
+				'''
+					SELECT *
+					FROM archived_bookings
+					WHERE user_id = ?
+					ORDER BY archived_at DESC, booking_created_at DESC
+				''', (user_id,)
+				)
+
+		archived_rows = cursor.fetchall()
+
+		if not archived_rows:
+			return jsonify([]), 200
+
+		response = []
+		for row in archived_rows:
+			archived_dict = dict(row)
+			try:
+				flight_data = json.loads(archived_dict.get('flight_data') or '{}')
+			except Exception:
+				flight_data = {}
+
+			response.append(
+					{
+							"archive_id"        : int(archived_dict['id']),
+							"id"                : str(archived_dict['booking_id']),
+							"flight_number"     : str(archived_dict['flight_number']),
+							"flight_departure"  : flight_data.get('departure', 'Unknown'),
+							"flight_arrival"    : flight_data.get('arrival', 'Unknown'),
+							"flight_datetime"   : int(flight_data.get('datetime', 0)),
+							"flight_status"     : flight_data.get('status', 'Archived'),
+							"aircraft"          : flight_data.get('aircraft', 'Unknown'),
+							"meal"              : flight_data.get('meal', 'Unknown'),
+							"available_services": flight_data.get('pax_service', ''),
+							"created_at"        : int(archived_dict['booking_created_at']),
+							"archived_at"       : int(archived_dict['archived_at']),
+							"seat"              : str(archived_dict['seat']),
+							"serve_class"       : str(archived_dict['serve_class']),
+							"pax_service"       : str(archived_dict['pax_service']) if archived_dict.get(
+									'pax_service'
+									) else "",
+							"boarding_pass"     : str(archived_dict['boarding_pass']) if archived_dict.get(
+									'boarding_pass'
+									) else "default",
+							"note"              : str(archived_dict['note']) if archived_dict.get('note') else "",
+							"valid"             : int(archived_dict['valid']) if archived_dict.get(
+									'valid'
+									) is not None else 0,
+							"passenger_name"    : str(archived_dict['passenger_name']) if archived_dict.get(
+									'passenger_name'
+									) else "",
+							"can_modify"        : False,
+							"is_archived"       : True
+							}
+					)
+
+		return jsonify(response), 200
+
+	except Exception as e:
+		print(f"Error fetching archived bookings: {e}")
 		return jsonify({"error": "Something went wrong"}), 500

@@ -1,12 +1,15 @@
 import importlib.util
-import importlib.util
 import io
 import json
+import os
+from datetime import datetime, timezone
 
 from flask import Blueprint, jsonify, send_file
+from PIL import Image, ImageDraw, ImageFont
 
 from database import execute_with_retry
 from extendy import get_user_key, limiter
+from services.pdf417 import generate_pdf417
 from services.sanitizer import sanitize_response
 
 
@@ -25,12 +28,6 @@ def transliterate(text):
 def unix_to_readable(n):
 	dt = datetime.fromtimestamp(n, tz = timezone.utc)
 	return dt.strftime('%d.%m %H:%M')
-
-
-from PIL import Image, ImageDraw, ImageFont
-import os
-from datetime import datetime, timezone
-from services.pdf417 import generate_pdf417
 
 
 def draw_default_boarding_pass(info):
@@ -170,9 +167,9 @@ def draw_boarding_pass(style, info):
 		try:
 			result = execute_with_retry(
 					'''
-															SELECT data FROM flight_configs
-															WHERE id = ? AND type = 'boarding_style' AND is_active = 1
-															''', (int(style),)
+						SELECT data FROM flight_configs
+						WHERE id = ? AND type = 'boarding_style' AND is_active = 1
+					''', (int(style),)
 					)
 			config = result.fetchone()
 			if config:
@@ -193,6 +190,54 @@ def draw_boarding_pass(style, info):
 			return draw_default_boarding_pass(info)
 
 
+def get_bp_booking_data(booking_id):
+	result = execute_with_retry(
+			'''
+				SELECT b.flight_number, b.seat, b.serve_class,
+					   s.departure, s.arrival, s.datetime,
+					   b.note, b.user_id, b.passenger_name
+				FROM bookings b
+				JOIN schedule s ON b.flight_number = s.flight_number
+				WHERE b.id = ?
+			''', (booking_id,)
+			)
+	booking = result.fetchone()
+	if booking:
+		return dict(booking)
+
+	archived_result = execute_with_retry(
+			'''
+				SELECT flight_number, seat, serve_class,
+					   note, user_id, passenger_name, flight_data
+				FROM archived_bookings
+				WHERE booking_id = ?
+				ORDER BY archived_at DESC
+				LIMIT 1
+			''', (booking_id,)
+			)
+	archived = archived_result.fetchone()
+	if not archived:
+		return None
+
+	archived_dict = dict(archived)
+	try:
+		flight_data = json.loads(archived_dict.get('flight_data') or '{}')
+	except Exception:
+		flight_data = {}
+
+	return {
+			'flight_number' : archived_dict['flight_number'],
+			'seat'          : archived_dict['seat'],
+			'serve_class'   : archived_dict['serve_class'],
+			'departure'     : flight_data.get('departure', ''),
+			'arrival'       : flight_data.get('arrival', ''),
+			'datetime'      : flight_data.get('datetime', 0),
+			'note'          : archived_dict.get('note'),
+			'user_id'       : archived_dict['user_id'],
+			'passenger_name': archived_dict.get('passenger_name')
+			}
+
+
 boarding_bp = Blueprint('boarding', __name__)
 
 
@@ -210,17 +255,7 @@ def boarding_pass_to_pdf(image):
 @limiter.limit("200/minute", key_func = get_user_key)
 def get_boarding_pass(booking_id, style):
 	try:
-		result = execute_with_retry(
-				'''
-													SELECT b.flight_number, b.seat, b.serve_class,
-														   s.departure, s.arrival, s.datetime,
-														   b.note, b.user_id, b.passenger_name
-													FROM bookings b
-													JOIN schedule s ON b.flight_number = s.flight_number
-													WHERE b.id = ?
-													''', (booking_id,)
-				)
-		booking = result.fetchone()
+		booking = get_bp_booking_data(booking_id)
 		if not booking:
 			return jsonify({"error": "Booking not found"}), 404
 
@@ -258,17 +293,7 @@ def get_boarding_pass(booking_id, style):
 @limiter.limit("200/minute", key_func = get_user_key)
 def get_boarding_pass_pdf(booking_id, style):
 	try:
-		result = execute_with_retry(
-				'''
-													SELECT b.flight_number, b.seat, b.serve_class,
-														   s.departure, s.arrival, s.datetime,
-														   b.note, b.user_id, b.passenger_name
-													FROM bookings b
-													JOIN schedule s ON b.flight_number = s.flight_number
-													WHERE b.id = ?
-													''', (booking_id,)
-				)
-		booking = result.fetchone()
+		booking = get_bp_booking_data(booking_id)
 		if not booking:
 			return jsonify({"error": "Booking not found"}), 404
 

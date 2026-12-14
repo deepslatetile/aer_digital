@@ -369,6 +369,30 @@ def init_db():
 				)
 		print("✅ Airline config table created")
 
+		# Archived bookings table
+		cursor.execute(
+				'''
+					CREATE TABLE IF NOT EXISTS archived_bookings
+					(
+						id INTEGER PRIMARY KEY AUTOINCREMENT,
+						booking_id TEXT NOT NULL,
+						flight_number TEXT NOT NULL,
+						booking_created_at BIGINT NOT NULL,
+						user_id INT NOT NULL,
+						seat TEXT NOT NULL,
+						serve_class TEXT NOT NULL,
+						pax_service TEXT,
+						boarding_pass TEXT,
+						note TEXT,
+						valid INT,
+						passenger_name TEXT,
+						archived_at BIGINT NOT NULL,
+						flight_data TEXT NOT NULL
+					)
+				'''
+				)
+		print("✅ Archived bookings table created")
+
 		cursor.execute(
 				'''
 							CREATE INDEX IF NOT EXISTS idx_mass_payment_logs_created
@@ -385,7 +409,6 @@ def init_db():
 					)
 			print("✅ Weather cache index created")
 		except sqlite3.Error as e:
-			# SQLite: index creation can fail if it already exists.
 			if "already exists" not in str(e).lower():
 				print(f"⚠️ Could not create index (might already exist): {e}")
 

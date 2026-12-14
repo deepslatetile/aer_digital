@@ -23,6 +23,10 @@
 	<meta content = "{{ csrf_token() }}" name = "csrf-token">
 
 	<script>
+		const CURRENCY_SYMBOL = "{{ CURRENCY_SYMBOL }}";
+	</script>
+
+	<script>
 		(
 				function () {
 					const theme = localStorage.getItem('theme') || 'dark';
@@ -147,9 +151,6 @@
 					 console.log('Service Worker registration failed:', error);
 				 });
 	}
-</script>
-<script>
-	const CURRENCY_SYMBOL = "{{ CURRENCY_SYMBOL }}";
 </script>
 {% block extra_js %}{% endblock %}
 </body>

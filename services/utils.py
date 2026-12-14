@@ -1,4 +1,5 @@
 import json
+import time
 from functools import wraps
 
 import yaml
@@ -146,3 +147,44 @@ def build_seatmap_classes_css():
 }}
 '''
 	return seat_css
+
+
+def archive_flight_bookings(cursor, flight_row):
+	flight_dict = dict(flight_row)
+	target_flight_number = flight_dict['flight_number']
+	flight_json = json.dumps(flight_dict, ensure_ascii = False)
+	archived_at = int(time.time())
+
+	cursor.execute('SELECT * FROM bookings WHERE flight_number = ?', (target_flight_number,))
+	bookings_rows = cursor.fetchall()
+
+	for b in bookings_rows:
+		booking = dict(b)
+		cursor.execute(
+				'''
+					INSERT INTO archived_bookings (
+						booking_id, flight_number, booking_created_at, user_id,
+						seat, serve_class, pax_service, boarding_pass,
+						note, valid, passenger_name, archived_at, flight_data
+					)
+					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				''',
+				(
+						booking['id'],
+						booking['flight_number'],
+						booking['created_at'],
+						booking['user_id'],
+						booking['seat'],
+						booking['serve_class'],
+						booking.get('pax_service'),
+						booking.get('boarding_pass'),
+						booking.get('note'),
+						booking.get('valid'),
+						booking.get('passenger_name'),
+						archived_at,
+						flight_json
+						)
+				)
+
+	cursor.execute('DELETE FROM bookings WHERE flight_number = ?', (target_flight_number,))
+	return len(bookings_rows)

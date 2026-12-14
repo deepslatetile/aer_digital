@@ -336,7 +336,7 @@ async function loadServices() {
                 <div class="card card-service ${isSelected ? 'selected' : ''}" onclick="toggleService('${safeServiceName}', ${service.price})" data-service="${safeServiceName}">
                     <div class="service-header flex-between mb-1">
                         <span class="service-name fw-500">${service.name}</span>
-                        <span class="service-price text-accent fw-600">{{ CURRENCY_SYMBOL }}${service.price}</span>
+                        <span class="service-price text-accent fw-600">${CURRENCY_SYMBOL}${service.price}</span>
                     </div>
                     ${service.description ? '<div class="service-description text-sm text-secondary">' + service.description + '</div>' : ''}
                 </div>
@@ -385,7 +385,7 @@ function updateSelectedServicesList() {
         <div class="selected-service-item flex-between" style="padding: 0.3rem 0; border-bottom: 1px solid var(--border);">
             <div class="service-info flex-between gap-2" style="flex: 1;">
                 <span class="service-name">${service.name}</span>
-                <span class="service-price text-accent">{{ CURRENCY_SYMBOL }}${service.price}</span>
+                <span class="service-price text-accent">${CURRENCY_SYMBOL}${service.price}</span>
             </div>
             <button class="remove-service btn btn-danger btn-small" onclick="removeService('${safeServiceName}')" style="padding: 0.2rem 0.5rem;">
                 <i class="fas fa-times"></i>
@@ -594,12 +594,12 @@ function getSeatStatus(seatId) {
 }
 
 function createSeatHTML(seatId, seatLetter, status, seatClass, price) {
-    const priceDisplay = price > 0 ? '<div class="seat-price">{{ CURRENCY_SYMBOL }}' + price + '</div>' : '';
+    const priceDisplay = price > 0 ? '<div class="seat-price">${CURRENCY_SYMBOL}' + price + '</div>' : '';
     const isSelected = bookingData.isEditMode && bookingData.selectedSeat === seatId;
 
     return '<div class="seat ' + seatClass + ' ' + status + (
         isSelected ? ' selected' : ''
-    ) + '" onclick="selectSeat(\'' + seatId + '\', ' + price + ')" data-seat="' + seatId + '" title="Seat ' + seatId + ' - {{ CURRENCY_SYMBOL }}' + price + '">' + seatLetter + priceDisplay + '</div>';
+    ) + '" onclick="selectSeat(\'' + seatId + '\', ' + price + ')" data-seat="' + seatId + '" title="Seat ' + seatId + ' - ${CURRENCY_SYMBOL}' + price + '">' + seatLetter + priceDisplay + '</div>';
 }
 
 function selectSeat(seatId, price) {
@@ -633,7 +633,7 @@ function updateSeatInfo(seatId, price) {
     const priceAmount = document.getElementById('priceAmount');
 
     if ( seatDisplay ) seatDisplay.textContent = seatId;
-    if ( priceAmount ) priceAmount.textContent = '{{ CURRENCY_SYMBOL }}' + price;
+    if ( priceAmount ) priceAmount.textContent = '${CURRENCY_SYMBOL}' + price;
     if ( priceInfo ) priceInfo.style.display = 'block';
 
     let detailsHTML = '';
@@ -724,7 +724,7 @@ function updateConfirmationSummary() {
             servicesSummary.innerHTML = bookingData.selectedServices.map(service => `
                 <div class="summary-item flex-between" style="padding: 0.3rem 0;">
                     <span class="summary-label text-secondary">${service.name}</span>
-                    <span class="summary-value text fw-500">{{ CURRENCY_SYMBOL }}${service.price}</span>
+                    <span class="summary-value text fw-500">${CURRENCY_SYMBOL}${service.price}</span>
                 </div>
             `).join('');
         } else {
@@ -745,7 +745,7 @@ function updateConfirmationSummary() {
             </div>
             <div class="summary-item flex-between" style="padding: 0.3rem 0;">
                 <span class="summary-label text-secondary">Seat Price</span>
-                <span class="summary-value text fw-500">{{ CURRENCY_SYMBOL }}${bookingData.selectedSeatPrice}</span>
+                <span class="summary-value text fw-500">${CURRENCY_SYMBOL}${bookingData.selectedSeatPrice}</span>
             </div>
         `;
     }
@@ -755,7 +755,7 @@ function updateConfirmationSummary() {
         let priceHTML = `
             <div class="summary-item flex-between" style="padding: 0.3rem 0;">
                 <span class="summary-label text-secondary">Seat Price</span>
-                <span class="summary-value text fw-500">{{ CURRENCY_SYMBOL }}${bookingData.selectedSeatPrice}</span>
+                <span class="summary-value text fw-500">${CURRENCY_SYMBOL}${bookingData.selectedSeatPrice}</span>
             </div>
         `;
 
@@ -763,7 +763,7 @@ function updateConfirmationSummary() {
             priceHTML += `
                 <div class="summary-item flex-between" style="padding: 0.3rem 0;">
                     <span class="summary-label text-secondary">Services Total</span>
-                    <span class="summary-value text fw-500">{{ CURRENCY_SYMBOL }}${servicesTotal}</span>
+                    <span class="summary-value text fw-500">${CURRENCY_SYMBOL}${servicesTotal}</span>
                 </div>
             `;
         }
@@ -771,7 +771,7 @@ function updateConfirmationSummary() {
         priceHTML += `
             <div class="summary-item flex-between total-price" style="padding: 0.3rem 0; border-top: 1px solid var(--border); margin-top: 0.3rem; padding-top: 0.3rem;">
                 <span class="summary-label text-secondary fw-600">Total</span>
-                <span class="summary-value text-accent text-lg fw-700">{{ CURRENCY_SYMBOL }}${totalPrice}</span>
+                <span class="summary-value text-accent text-lg fw-700">${CURRENCY_SYMBOL}${totalPrice}</span>
             </div>
         `;
 

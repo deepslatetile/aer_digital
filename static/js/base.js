@@ -1,3 +1,8 @@
+// ============================================
+// BASE.JS — Навигация, авторизация, тема
+// ============================================
+
+// ===== НАВИГАЦИЯ =====
 async function loadNavigation() {
     try {
         const response = await fetch('/api/get/web_config/state/1');
@@ -64,7 +69,7 @@ async function loadNavigation() {
     }
 }
 
-
+// ===== ПРОВЕРКА АДМИНА =====
 let isAdmin = false;
 
 async function checkIsAdmin() {
@@ -164,7 +169,7 @@ async function addAdminButton() {
     }
 }
 
-
+// ===== АВТОРИЗАЦИЯ =====
 async function loadAuthButtons() {
     try {
         const response = await fetch('/api/auth/me');
@@ -202,6 +207,7 @@ async function loadAuthButtons() {
     }
 }
 
+// ===== МОБИЛЬНОЕ МЕНЮ =====
 function toggleMobileMenu() {
     const mobileDropdown = document.getElementById('mobileDropdown');
     const toggleButton = document.querySelector('.mobile-menu-toggle');
@@ -224,6 +230,7 @@ function closeMobileMenu() {
     toggleButton.querySelector('i').className = 'fas fa-bars';
 }
 
+// ===== ВЫХОД =====
 async function logout() {
     try {
         const response = await fetch('/api/auth/logout', {
@@ -242,7 +249,7 @@ async function logout() {
     }
 }
 
-
+// ===== ТЕМА =====
 function initThemeToggle() {
     const themeToggle = document.getElementById('themeToggle');
     if ( !themeToggle ) return;
@@ -268,6 +275,10 @@ function updateThemeIcon(theme) {
         icon.className = theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
     }
 }
+
+// ============================================
+// СОБЫТИЯ
+// ============================================
 
 document.addEventListener('click', function (event) {
     const mobileDropdown = document.getElementById('mobileDropdown');

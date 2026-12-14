@@ -136,7 +136,7 @@ function displayBookingModal(booking) {
             servicesHtml += `
                     <div class="service-item flex-between" style="padding: 0.3rem 0; border-bottom: 1px solid var(--border);">
                         <span class="service-name">${service.name || 'Unnamed Service'}</span>
-                        <span class="service-price text-accent fw-500">{{ CURRENCY_SYMBOL }}${servicePrice.toFixed(2)}</span>
+                        <span class="service-price text-accent fw-500">${CURRENCY_SYMBOL}${servicePrice.toFixed(2)}</span>
                     </div>
             `;
         });
@@ -146,7 +146,7 @@ function displayBookingModal(booking) {
             </div>
             <div class="form-group">
                 <label class="text-sm fw-500">Total Services Price:</label>
-                <input type="text" value="{{ CURRENCY_SYMBOL }}${totalPrice.toFixed(2)}" readonly class="form-control" style="color: var(--accent); font-weight: 600;">
+                <input type="text" value="${CURRENCY_SYMBOL}${totalPrice.toFixed(2)}" readonly class="form-control" style="color: var(--accent); font-weight: 600;">
             </div>
         `;
     } else {

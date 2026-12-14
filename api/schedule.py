@@ -9,7 +9,7 @@ from database import get_db
 from extendy import get_user_key, limiter
 from services.db_utils import handle_db_utils
 from services.sanitizer import sanitize_response
-from services.utils import get_metadata, login_required
+from services.utils import archive_flight_bookings, get_metadata, login_required
 
 
 schedule_bp = Blueprint('schedule', __name__)
@@ -523,12 +523,19 @@ def delete_schedule(flight_id):
 		columns = [desc[0] for desc in cursor.description]
 		flight = dict(zip(columns, row))
 
+		archived_count = archive_flight_bookings(cursor, flight)
+
 		cursor.execute("DELETE FROM schedule WHERE id = ?", (flight_id,))
 		db.commit()
 
 		send_to_AER({}, flight['flight_number'], method = 'delete')
 
-		return jsonify({"message": f"Flight {flight_id} deleted successfully"}), 200
+		return jsonify(
+				{
+						"message"          : f"Flight {flight_id} deleted successfully",
+						"archived_bookings": archived_count
+						}
+				), 200
 
 	except Exception as e:
 		print(f"❌ Error in delete_schedule: {e}")
