@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-th-large"></i> Admin Panel</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<span class = "current">Admin Panel</span>
+		</div>
+	</div>
+
+	<div class = "admin-grid grid grid-3">
+		<!-- Bookings -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-ticket-alt"></i>
+			</div>
+			<h3>Bookings Management</h3>
+			<p>View, manage, and process flight bookings</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/bookings">
+				<i class = "fas fa-external-link-alt"></i> Manage Bookings
+			</a>
+		</div>
+
+		<!-- Payments -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-money-bill-wave"></i>
+			</div>
+			<h3>Payments Management</h3>
+			<p>Monitor transactions, process refunds, and manage payment issues</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/payments">
+				<i class = "fas fa-external-link-alt"></i> View Payments
+			</a>
+		</div>
+
+		<!-- Create Flight -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-plane-departure"></i>
+			</div>
+			<h3>Create Flight</h3>
+			<p>Create new flights</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/create_flight">
+				<i class = "fas fa-external-link-alt"></i> Create New Flight
+			</a>
+		</div>
+
+		<!-- Edit Flight -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-edit"></i>
+			</div>
+			<h3>Edit Flight</h3>
+			<p>Modify/delete existing flights</p>
+			<div class = "flight-edit-form"
+				 style = "display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.5rem;">
+				<input class = "form-control" id = "flightNumberInput" placeholder = "Enter flight number (e.g., AU1)"
+					   style = "text-align: center; text-transform: uppercase;"
+					   type = "text">
+				<button class = "btn btn-secondary btn-block" onclick = "goToEditFlight()">
+					<i class = "fas fa-pencil-alt"></i> Edit Flight
+				</button>
+			</div>
+		</div>
+
+		<!-- Flight Configs -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-sliders-h"></i>
+			</div>
+			<h3>Flight Configurations</h3>
+			<p>Manage cabin layouts, boarding styles, and service configurations</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/flight_configs">
+				<i class = "fas fa-external-link-alt"></i> Manage Configs
+			</a>
+		</div>
+
+		<!-- Meals -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-utensils"></i>
+			</div>
+			<h3>Meals Management</h3>
+			<p>Create and manage meal services for different flight classes</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/meals">
+				<i class = "fas fa-external-link-alt"></i> Manage Meals
+			</a>
+		</div>
+
+		<!-- Navigation -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-sitemap"></i>
+			</div>
+			<h3>Navigation Management</h3>
+			<p>Manage navigation menu</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/web_configs">
+				<i class = "fas fa-external-link-alt"></i> Manage Navigation
+			</a>
+		</div>
+
+		<!-- Phrases -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-comment-alt"></i>
+			</div>
+			<h3>Phrases Management</h3>
+			<p>Manage frequently used phrases with copy-to-clipboard functionality</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/phrases">
+				<i class = "fas fa-external-link-alt"></i> Manage Phrases
+			</a>
+		</div>
+
+		<!-- Weather -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-cloud-sun"></i>
+			</div>
+			<h3>Weather Management</h3>
+			<p>Get real-time METAR weather data for airports worldwide</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/weather">
+				<i class = "fas fa-external-link-alt"></i> View Weather
+			</a>
+		</div>
+
+		<!-- Users -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-users"></i>
+			</div>
+			<h3>Users Management</h3>
+			<p>View, manage, and edit user accounts</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/users">
+				<i class = "fas fa-external-link-alt"></i> Manage Users
+			</a>
+		</div>
+
+		<!-- Fleet -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-plane"></i>
+			</div>
+			<h3>Fleet Management</h3>
+			<p>Manage fleet information</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/fleet">
+				<i class = "fas fa-external-link-alt"></i> Manage Fleet
+			</a>
+		</div>
+
+		<!-- Team -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-users-cog"></i>
+			</div>
+			<h3>Team Management</h3>
+			<p>Manage team information</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/team">
+				<i class = "fas fa-external-link-alt"></i> Manage Team
+			</a>
+		</div>
+
+		<!-- Partners -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-handshake"></i>
+			</div>
+			<h3>Partners Management</h3>
+			<p>Manage partner information</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/partners">
+				<i class = "fas fa-external-link-alt"></i> Manage Partners
+			</a>
+		</div>
+
+		<!-- Permissions -->
+		<div class = "card text-center">
+			<div class = "card-icon">
+				<i class = "fas fa-lock"></i>
+			</div>
+			<h3>Permissions Management</h3>
+			<p>Manage user permissions and access control</p>
+			<a class = "btn btn-primary btn-block" href = "/admin/permissions">
+				<i class = "fas fa-external-link-alt"></i> Manage Permissions
+			</a>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_dashboard.js"></script>
+{% endblock %}

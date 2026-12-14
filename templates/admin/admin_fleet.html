@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-plane"></i> Fleet Management</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Fleet Management</span>
+		</div>
+	</div>
+
+	<div id = "adminAlerts"></div>
+
+	<div class = "admin-actions flex gap-1 flex-wrap mb-2">
+		<button class = "btn btn-primary" id = "addAircraftBtn">
+			<i class = "fas fa-plus"></i> Add New Aircraft
+		</button>
+		<button class = "btn btn-secondary" id = "refreshBtn">
+			<i class = "fas fa-sync-alt"></i> Refresh
+		</button>
+	</div>
+
+	<div class = "card">
+		<h2 class = "text-lg fw-600 mb-2">Aircraft List</h2>
+		<div class = "table-container">
+			<table class = "table" id = "fleetTable">
+				<thead>
+				<tr>
+					<th>Name</th>
+					<th>Type</th>
+					<th>Registration</th>
+					<th>Capacity</th>
+					<th>First Flight</th>
+					<th>Status</th>
+					<th>Actions</th>
+				</tr>
+				</thead>
+				<tbody id = "fleetTableBody">
+				<tr>
+					<td class = "loading-cell text-center" colspan = "7">
+						<i class = "fas fa-spinner fa-spin"></i> Loading aircraft data...
+					</td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+<!-- Aircraft Modal -->
+<div class = "modal" id = "aircraftModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h3 id = "modalTitle">Add New Aircraft</h3>
+			<button class = "modal-close">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<form id = "aircraftForm">
+				<input id = "aircraftId" type = "hidden">
+
+				<div class = "form-row">
+					<div class = "form-group">
+						<label class = "required" for = "aircraftName">Aircraft Name</label>
+						<input class = "form-control" id = "aircraftName" name = "name"
+							   placeholder = "e.g., Boeing 737-800" required
+							   type = "text">
+					</div>
+					<div class = "form-group">
+						<label class = "required" for = "fleetType">Aircraft Type</label>
+						<select class = "form-control" id = "fleetType" name = "fleet_type" required>
+							<option value = "">Select type</option>
+							<option value = "narrow-body">Narrow-Body</option>
+							<option value = "wide-body">Wide-Body</option>
+							<option value = "regional">Regional</option>
+							<option value = "cargo">Cargo</option>
+						</select>
+					</div>
+				</div>
+
+				<div class = "form-row">
+					<div class = "form-group">
+						<label class = "required" for = "registrationNumber">Registration Number</label>
+						<input class = "form-control" id = "registrationNumber" name = "registration_number"
+							   placeholder = "e.g., VP-BIA" required type = "text">
+					</div>
+					<div class = "form-group">
+						<label class = "required" for = "capacity">Passenger Capacity</label>
+						<input class = "form-control" id = "capacity" max = "1000" min = "1" name = "capacity"
+							   placeholder = "e.g., 189" required type = "number">
+					</div>
+				</div>
+
+				<div class = "form-row">
+					<div class = "form-group">
+						<label for = "firstFlight">First Flight Year</label>
+						<input class = "form-control" id = "firstFlight" max = "2030" min = "1900"
+							   name = "first_flight" placeholder = "e.g., 2018" type = "number">
+					</div>
+					<div class = "form-group">
+						<label for = "displayOrder">Display Order</label>
+						<input class = "form-control" id = "displayOrder" name = "display_order"
+							   placeholder = "Order in list"
+							   type = "number" value = "0">
+					</div>
+				</div>
+
+				<div class = "form-group">
+					<label for = "aircraftDescription">Description</label>
+					<textarea class = "form-control" id = "aircraftDescription" name = "description"
+							  placeholder = "Describe the aircraft features, configuration, etc."
+							  rows = "4"></textarea>
+				</div>
+
+				<div class = "form-group">
+					<label for = "aircraftImage">Image URL</label>
+					<input class = "form-control" id = "aircraftImage" name = "image"
+						   placeholder = "URL to aircraft image"
+						   type = "text">
+				</div>
+
+				<div class = "form-group">
+					<label for = "aircraftStatus">Status</label>
+					<select class = "form-control" id = "aircraftStatus" name = "is_active">
+						<option value = "true">Active</option>
+						<option value = "false">Inactive/Maintenance</option>
+					</select>
+				</div>
+
+				<input name = "about_group" type = "hidden" value = "fleet">
+				<input name = "subgroup" type = "hidden" value = "aircraft">
+
+				<div class = "form-actions">
+					<button class = "btn btn-secondary" id = "cancelAircraftBtn" type = "button">Cancel</button>
+					<button class = "btn btn-primary" type = "submit">Save Aircraft</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_fleet.js"></script>
+{% endblock %}

@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "text-center mb-4">
+		<h1 class = "text-3xl">User Profile</h1>
+		<div id = "profileAlerts">
+			{% if request.args.get('success') %}
+			<div class = "alert alert-success mt-2">
+				{% if request.args.get('success') == 'discord_linked' %}
+				✅ Discord account successfully linked!
+				{% elif request.args.get('success') == 'roblox_linked' %}
+				✅ Roblox account successfully linked! Virtual ID updated.
+				{% elif request.args.get('success') == 'password_reset' %}
+				✅ Password has been successfully changed!
+				{% endif %}
+			</div>
+			{% endif %}
+
+			{% if request.args.get('error') %}
+			<div class = "alert alert-error mt-2">
+				{% if request.args.get('error') == 'discord_already_linked' %}
+				❌ This Discord account is already linked to another user
+				{% elif request.args.get('error') == 'discord_auth_failed' %}
+				❌ Discord authentication failed
+				{% elif request.args.get('error') == 'discord_not_configured' %}
+				❌ Discord OAuth is not configured on the server
+				{% elif request.args.get('error') == 'discord_no_code' %}
+				❌ Discord authorization code not provided
+				{% elif request.args.get('error') == 'discord_unexpected_error' %}
+				❌ An unexpected error occurred
+				{% elif request.args.get('error') == 'roblox_already_linked' %}
+				❌ This Roblox account is already linked to another user
+				{% elif request.args.get('error') == 'roblox_auth_failed' %}
+				❌ Roblox authentication failed
+				{% elif request.args.get('error') == 'roblox_not_configured' %}
+				❌ Roblox OAuth is not configured on the server
+				{% elif request.args.get('error') == 'roblox_no_code' %}
+				❌ Roblox authorization code not provided
+				{% elif request.args.get('error') == 'roblox_no_user_id' %}
+				❌ Could not get Roblox User ID
+				{% elif request.args.get('error') == 'roblox_unexpected_error' %}
+				❌ An unexpected error occurred
+				{% else %}
+				❌ An error occurred
+				{% endif %}
+			</div>
+			{% endif %}
+		</div>
+	</div>
+
+	<!-- Account Information -->
+	<div class = "card card-profile mb-3">
+		<div class = "card-header">
+			<h3>Account Information</h3>
+		</div>
+		<div class = "user-info flex gap-3">
+			<div class = "avatar-section">
+				<div class = "avatar" id = "userAvatar">
+					<i class = "fas fa-user"></i>
+				</div>
+			</div>
+			<div class = "info-section" style = "flex: 1;">
+				<div class = "info-item">
+					<label>Username</label>
+					<span id = "userUsername">Loading...</span>
+				</div>
+				<div class = "info-item">
+					<label>User ID</label>
+					<span id = "userId">Loading...</span>
+				</div>
+				<div class = "info-item">
+					<label>Member since</label>
+					<span id = "userCreatedAt">Loading...</span>
+				</div>
+				<div class = "info-item">
+					<label>Miles</label>
+					<span id = "userMiles">Loading...</span>
+				</div>
+				<div class = "info-item">
+					<label>User Group</label>
+					<span id = "userGroup">Loading...</span>
+				</div>
+				<div class = "info-item">
+					<label>Virtual ID (Roblox)</label>
+					<span id = "userVirtualId">Loading...</span>
+				</div>
+				<div class = "info-item">
+					<label>Social ID (Discord)</label>
+					<span id = "userSocialId">Loading...</span>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Connected Services -->
+	<div class = "card card-profile mb-3">
+		<div class = "card-header">
+			<h3>Connected Services</h3>
+		</div>
+		<div class = "services-section" style = "display: flex; flex-direction: column; gap: 1rem;">
+			<!-- Discord -->
+			<div class = "service-item flex-between gap-2"
+				 style = "padding: 1rem; background: var(--bg-input); border-radius: var(--radius-sm); border: 1px solid var(--border); flex-wrap: wrap;">
+				<div class = "service-info flex gap-2" style = "flex: 1;">
+					<div class = "service-icon discord"><i class = "fab fa-discord"></i></div>
+					<div class = "service-details">
+						<h3 style = "color: var(--text); font-size: 1rem; margin: 0;">Discord</h3>
+						<p id = "discordStatus" style = "color: var(--text-secondary); font-size: 0.85rem; margin: 0;">
+							Checking connection...</p>
+						<div id = "discordDetails" style = "display: none; margin-top: 0.5rem;">
+							<small class = "text-muted">Connected as: <span id = "discordUsername"
+																			style = "color: var(--accent); font-weight: 500;"></span></small>
+							<br>
+							<small class = "text-muted">Connected since: <span id = "discordConnectedSince"
+																			   style = "color: var(--accent); font-weight: 500;"></span></small>
+						</div>
+					</div>
+				</div>
+				<div class = "service-actions flex gap-1 flex-wrap">
+					<button class = "btn btn-primary" disabled id = "discordConnectBtn">
+						<i class = "fab fa-discord"></i> Connect Discord
+					</button>
+					<button class = "btn btn-danger" id = "discordDisconnectBtn" style = "display: none;">
+						<i class = "fas fa-unlink"></i> Disconnect
+					</button>
+				</div>
+			</div>
+
+			<!-- Manual Discord ID -->
+			<div class = "service-item flex-between gap-2"
+				 style = "padding: 1rem; background: var(--bg-input); border-radius: var(--radius-sm); border: 1px solid var(--border); flex-wrap: wrap;">
+				<div class = "service-info flex gap-2" style = "flex: 1;">
+					<div class = "service-icon"
+						 style = "width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #5865F2; opacity: 0.6; color: var(--bg); flex-shrink: 0;">
+						<i class = "fas fa-edit"></i>
+					</div>
+					<div class = "service-details">
+						<h3 style = "color: var(--text); font-size: 1rem; margin: 0;">Manual Discord ID</h3>
+						<p style = "color: var(--text-muted); font-size: 0.85rem; margin: 0;">Enter your Discord ID
+																							  manually</p>
+					</div>
+				</div>
+				<div class = "service-actions flex gap-1 flex-wrap" style = "width: 100%; flex-direction: column;">
+					<div style = "display: flex; gap: 0.5rem; width: 100%;">
+						<input autocomplete = "chrome-off-random-string" class = "form-control" id = "manual_discord_id"
+							   onfocus = "this.removeAttribute('readonly');" placeholder = "Enter Discord ID" readonly
+							   style = "flex: 1;" type = "text">
+						<button class = "btn btn-primary" id = "manual_discord_id_btn" onclick = "updDiscordManually()">
+							<i class = "fas fa-save"></i> Update
+						</button>
+					</div>
+					<small class = "text-muted" style = "font-size: 0.7rem;">Find your Discord ID in User Settings →
+																			 Advanced → Developer Mode</small>
+				</div>
+			</div>
+
+			<!-- Roblox -->
+			<div class = "service-item flex-between gap-2"
+				 style = "padding: 1rem; background: var(--bg-input); border-radius: var(--radius-sm); border: 1px solid var(--border); flex-wrap: wrap;">
+				<div class = "service-info flex gap-2" style = "flex: 1;">
+					<div class = "service-icon roblox"><i class = "fas fa-gamepad"></i></div>
+					<div class = "service-details">
+						<h3 style = "color: var(--text); font-size: 1rem; margin: 0;">Roblox</h3>
+						<p id = "robloxStatus" style = "color: var(--text-secondary); font-size: 0.85rem; margin: 0;">
+							Checking connection...</p>
+						<div id = "robloxDetails" style = "display: none; margin-top: 0.5rem;">
+							<small class = "text-muted">Connected as: <span id = "robloxUsername"
+																			style = "color: var(--accent); font-weight: 500;"></span></small>
+							<br>
+							<small class = "text-muted">Connected since: <span id = "robloxConnectedSince"
+																			   style = "color: var(--accent); font-weight: 500;"></span></small>
+						</div>
+					</div>
+				</div>
+				<div class = "service-actions flex gap-1 flex-wrap">
+					<button class = "btn btn-primary" disabled id = "robloxConnectBtn">
+						<i class = "fas fa-gamepad"></i> Connect Roblox
+					</button>
+					<button class = "btn btn-danger" id = "robloxDisconnectBtn" style = "display: none;">
+						<i class = "fas fa-unlink"></i> Disconnect
+					</button>
+				</div>
+			</div>
+
+			<!-- Manual Roblox ID -->
+			<div class = "service-item flex-between gap-2"
+				 style = "padding: 1rem; background: var(--bg-input); border-radius: var(--radius-sm); border: 1px solid var(--border); flex-wrap: wrap;">
+				<div class = "service-info flex gap-2" style = "flex: 1;">
+					<div class = "service-icon"
+						 style = "width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #00A2FF; opacity: 0.6; color: var(--bg); flex-shrink: 0;">
+						<i class = "fas fa-edit"></i>
+					</div>
+					<div class = "service-details">
+						<h3 style = "color: var(--text); font-size: 1rem; margin: 0;">Manual Roblox ID</h3>
+						<p style = "color: var(--text-muted); font-size: 0.85rem; margin: 0;">Enter your Roblox ID
+																							  manually</p>
+					</div>
+				</div>
+				<div class = "service-actions flex gap-1 flex-wrap" style = "width: 100%; flex-direction: column;">
+					<div style = "display: flex; gap: 0.5rem; width: 100%;">
+						<input autocomplete = "chrome-off-random-string" class = "form-control" id = "manual_roblox_id"
+							   onfocus = "this.removeAttribute('readonly');" placeholder = "Enter Roblox ID" readonly
+							   style = "flex: 1;" type = "text">
+						<button class = "btn btn-primary" id = "manual_roblox_id_btn" onclick = "updRobloxManually()">
+							<i class = "fas fa-save"></i> Update
+						</button>
+					</div>
+					<small class = "text-muted" style = "font-size: 0.7rem;">Find your Roblox ID in your profile URL:
+																			 roblox.com/users/ID/profile</small>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Password Management -->
+	<div class = "card card-profile mb-3">
+		<div class = "card-header">
+			<h3>Password Management</h3>
+		</div>
+		<div class = "password-section">
+			<div class = "password-form" id = "passwordForm" style = "max-width: 500px; margin: 0 auto;">
+				<div class = "form-group">
+					<label for = "currentPassword">Current Password</label>
+					<input autocomplete = "shutthefuckup" class = "form-control" id = "currentPassword"
+						   placeholder = "Enter current password" type = "password">
+				</div>
+				<div class = "form-group">
+					<label for = "newPassword">New Password</label>
+					<input autocomplete = "shutthefuckup" class = "form-control" id = "newPassword"
+						   minlength = "6" placeholder = "Enter new password (min 6 characters)"
+						   type = "password">
+				</div>
+				<div class = "form-group">
+					<label for = "confirmPassword">Confirm New Password</label>
+					<input autocomplete = "shutthefuckup" class = "form-control" id = "confirmPassword"
+						   placeholder = "Confirm new password" type = "password">
+				</div>
+				<div class = "form-actions" style = "justify-content: center;">
+					<button class = "btn btn-primary" id = "resetPasswordBtn">
+						<i class = "fas fa-key"></i> Change Password
+					</button>
+				</div>
+				<div id = "passwordMessage" style = "display: none;"></div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Account Actions -->
+	<div class = "card card-profile">
+		<div class = "card-header">
+			<h3>Account Actions</h3>
+		</div>
+		<div class = "actions-section flex gap-2 flex-wrap">
+			<button class = "btn btn-primary" id = "myBookingsBtn"
+					style = "flex: 1; min-width: 120px; justify-content: center;">
+				<i class = "fas fa-ticket-alt"></i> My Bookings
+			</button>
+			<button class = "btn btn-danger" id = "logoutBtn"
+					style = "flex: 1; min-width: 120px; justify-content: center;">
+				<i class = "fas fa-sign-out-alt"></i> Logout
+			</button>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/public/profile.js"></script>
+{% endblock %}

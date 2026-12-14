@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-edit"></i> Edit Flight</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Edit Flight</span>
+		</div>
+	</div>
+
+	<div id = "adminAlerts"></div>
+
+	<div class = "card">
+		<h2 class = "text-lg fw-600 mb-2">Flight Details</h2>
+		<form id = "editFlightForm">
+			<input id = "flightId" type = "hidden">
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "flightNumber">Flight Number</label>
+					<input class = "form-control" id = "flightNumber" name = "flight_number" placeholder = "e.g., AU101"
+						   required
+						   type = "text">
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "aircraft">Aircraft Type</label>
+					<input class = "form-control" id = "aircraft" name = "aircraft" placeholder = "e.g., B737-800"
+						   required
+						   type = "text">
+				</div>
+			</div>
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "departure">Departure Airport</label>
+					<input class = "form-control" id = "departure" name = "departure" placeholder = "e.g., Moscow DME"
+						   required
+						   type = "text">
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "arrival">Arrival Airport</label>
+					<input class = "form-control" id = "arrival" name = "arrival" placeholder = "e.g., Krasnoyarsk KJA"
+						   required
+						   type = "text">
+				</div>
+			</div>
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label for = "ptfs_departure">PTFS Departure Code</label>
+					<input class = "form-control" id = "ptfs_departure" name = "ptfs_departure"
+						   placeholder = "e.g., IZOL"
+						   type = "text">
+				</div>
+				<div class = "form-group">
+					<label for = "ptfs_arrival">PTFS Arrival Code</label>
+					<input class = "form-control" id = "ptfs_arrival" name = "ptfs_arrival" placeholder = "e.g., ENLK"
+						   type = "text">
+				</div>
+			</div>
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "route_type">Route Display Type</label>
+					<select class = "form-control" id = "route_type" name = "route_type" required>
+						<option value = "ptfs">PTFS (Show airport name with PTFS code)</option>
+						<option value = "real">Real (Show only airport name)</option>
+					</select>
+				</div>
+			</div>
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "datetime">Departure Time</label>
+					<input class = "form-control" id = "datetime" name = "datetime" required type = "datetime-local">
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "arrival_time">Arrival Time</label>
+					<input class = "form-control" id = "arrival_time" name = "arrival_time" required
+						   type = "datetime-local">
+				</div>
+			</div>
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "status">Flight Status</label>
+					<div class = "combo-input-container" style = "display: flex; flex-direction: column; gap: 0.5rem;">
+						<select class = "form-control" id = "status" name = "status" required>
+							<option value = "On time">On time</option>
+							<option value = "Check-In">Check-In</option>
+							<option value = "Enroute">Enroute</option>
+							<option value = "Arrived">Arrived</option>
+							<option value = "Delayed">Delayed</option>
+							<option value = "Cancelled">Cancelled</option>
+							<option value = "custom">Custom...</option>
+						</select>
+						<input class = "form-control" id = "status_custom" name = "status_custom"
+							   placeholder = "Enter custom status"
+							   style = "display: none;" type = "text">
+					</div>
+				</div>
+				<div class = "form-group">
+					<label for = "meal">Meal Service</label>
+					<div class = "combo-input-container" style = "display: flex; flex-direction: column; gap: 0.5rem;">
+						<select class = "form-control" id = "meal" name = "meal">
+							<option value = "Standard Meal Service">Standard Meal Service</option>
+							<option value = "Drinks Only">Drinks Only</option>
+							<option value = "custom">Custom...</option>
+						</select>
+						<input class = "form-control" id = "meal_custom" name = "meal_custom"
+							   placeholder = "Enter custom meal service"
+							   style = "display: none;" type = "text">
+					</div>
+				</div>
+			</div>
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "seatmap">Seatmap Configuration</label>
+					<select class = "form-control" id = "seatmap" name = "seatmap" required>
+						<option value = "">Select</option>
+					</select>
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "boarding_pass_default">Boarding Pass Style</label>
+					<select class = "form-control" id = "boarding_pass_default" name = "boarding_pass_default" required>
+						<option value = "">Select</option>
+					</select>
+				</div>
+			</div>
+
+			<div class = "form-group">
+				<label>Available Services</label>
+				<div class = "checkboxes-container" id = "servicesCheckboxes"
+					 style = "display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem; padding: 1rem; background: var(--bg-input); border-radius: var(--radius-sm); border: 1px solid var(--border);">
+					<div class = "text-muted">Loading services...</div>
+				</div>
+			</div>
+
+			<div class = "form-actions">
+				<button class = "btn btn-secondary" id = "previewBtn" type = "button">
+					<i class = "fas fa-eye"></i> Preview
+				</button>
+				<button class = "btn btn-danger" id = "deleteBtn" type = "button">
+					<i class = "fas fa-trash"></i> Delete Flight
+				</button>
+				<button class = "btn btn-primary" id = "updateBtn" type = "submit">
+					<i class = "fas fa-save"></i> Update Flight
+				</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<!-- Delete Modal -->
+<div class = "modal" id = "deleteModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h3>Confirm Delete</h3>
+			<button class = "modal-close" onclick = "closeDeleteModal()">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<p>Are you sure you want to delete flight "<span id = "deleteFlightNumber"></span>"?</p>
+			<p class = "text-warning" style = "color: var(--warning);">This action cannot be undone. All bookings for
+																	   this flight will be lost.</p>
+		</div>
+		<div class = "modal-footer">
+			<button class = "btn btn-secondary" id = "cancelDeleteBtn" type = "button">Cancel</button>
+			<button class = "btn btn-danger" id = "confirmDeleteBtn" type = "button">
+				<i class = "fas fa-trash"></i> Delete Flight
+			</button>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_flights.js"></script>
+{% endblock %}

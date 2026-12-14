@@ -1,0 +1,21 @@
+{
+	"name": "AER",
+	"short_name": "AER",
+	"description": "AER",
+	"start_url": "/",
+	"display": "standalone",
+	"background_color": "#0B1F3A",
+	"theme_color": "#96C2FF",
+	"icons": [
+		{
+			"src": "/static/images/icon-192x192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "/static/images/icon-512x512.png",
+			"sizes": "512x512",
+			"type": "image/png"
+		}
+	]
+}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-utensils"></i> Meals Management</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Meals</span>
+		</div>
+	</div>
+
+	<div id = "adminAlerts"></div>
+
+	<div class = "admin-actions flex gap-1 flex-wrap mb-2">
+		<button class = "btn btn-primary" onclick = "showAddMealForm()">
+			<i class = "fas fa-plus"></i> Add New Meal
+		</button>
+		<div class = "search-box" style = "flex: 1; min-width: 200px;">
+			<input class = "form-control" id = "searchInput" placeholder = "Search meals..." type = "text">
+			<i class = "fas fa-search"></i>
+		</div>
+	</div>
+
+	<!-- Meal Form -->
+	<div class = "card mb-3" id = "mealForm" style = "display: none;">
+		<h2 class = "text-lg fw-600 mb-2" id = "formTitle">Add New Meal</h2>
+		<form id = "mealFormElement">
+			<input id = "mealId" type = "hidden">
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "serve_class">Service Class</label>
+					<input class = "form-control" id = "serve_class"
+						   placeholder = "Enter service class (e.g., Economy, Business, First, Seasonal)" required
+						   type = "text">
+				</div>
+
+				<div class = "form-group">
+					<label class = "required" for = "serve_time">Serve Time</label>
+					<input class = "form-control" id = "serve_time"
+						   placeholder = "Enter serve time (e.g., breakfast, lunch, dinner, snack)" required
+						   type = "text">
+				</div>
+			</div>
+
+			<div class = "form-group">
+				<label class = "required" for = "name">Meal Name</label>
+				<input class = "form-control" id = "name" placeholder = "Enter meal name" required type = "text">
+			</div>
+
+			<div class = "form-group">
+				<label for = "description">Description</label>
+				<textarea class = "form-control" id = "description" placeholder = "Enter meal description"
+						  rows = "3"></textarea>
+			</div>
+
+			<div class = "form-group">
+				<label for = "image">Image URL</label>
+				<input class = "form-control" id = "image" placeholder = "https://example.com/image.jpg" type = "url">
+			</div>
+
+			<div class = "form-actions">
+				<button class = "btn btn-primary" type = "submit">
+					<i class = "fas fa-save"></i> Save Meal
+				</button>
+				<button class = "btn btn-secondary" onclick = "hideMealForm()" type = "button">
+					<i class = "fas fa-times"></i> Cancel
+				</button>
+			</div>
+		</form>
+	</div>
+
+	<!-- Meals Grid -->
+	<div class = "card">
+		<h2 class = "text-lg fw-600 mb-2">Current Menu</h2>
+		<div class = "filters mb-2" style = "padding: 0; border: none; background: transparent;">
+			<div class = "filter-group">
+				<label for = "classFilter">Class</label>
+				<select class = "form-control" id = "classFilter" onchange = "filterMeals()">
+					<option value = "">All Classes</option>
+				</select>
+			</div>
+			<div class = "filter-group">
+				<label for = "timeFilter">Time</label>
+				<select class = "form-control" id = "timeFilter" onchange = "filterMeals()">
+					<option value = "">All Times</option>
+				</select>
+			</div>
+		</div>
+
+		<div class = "meals-grid grid grid-3" id = "mealsGrid">
+			<div class = "loading" style = "grid-column: 1 / -1;">
+				<i class = "fas fa-spinner fa-spin"></i>
+				<p>Loading meals...</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Delete Modal -->
+<div class = "modal" id = "deleteModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h3>Confirm Delete</h3>
+			<button class = "modal-close" onclick = "closeDeleteModal()">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<p>Are you sure you want to delete meal "<span id = "deleteMealName"></span>"?</p>
+			<p class = "text-warning" style = "color: var(--warning);">This action cannot be undone.</p>
+		</div>
+		<div class = "modal-footer">
+			<button class = "btn btn-secondary" onclick = "closeDeleteModal()">Cancel</button>
+			<button class = "btn btn-danger" onclick = "confirmDelete()">
+				<i class = "fas fa-trash"></i> Delete
+			</button>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_meals.js"></script>
+{% endblock %}

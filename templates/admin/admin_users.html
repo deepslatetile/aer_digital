@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-users"></i> Users Management</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Users</span>
+		</div>
+	</div>
+
+	<div id = "adminAlerts"></div>
+
+	<!-- Statistics -->
+	<div class = "card mb-3">
+		<h2 class = "text-lg fw-600 mb-2">User Statistics</h2>
+		<div class = "stats-grid grid grid-2 gap-2" id = "statsGrid">
+			<div class = "loading" style = "grid-column: 1 / -1;"><i class = "fas fa-spinner fa-spin"></i> Loading
+																										   statistics...
+			</div>
+		</div>
+	</div>
+
+	<!-- Filters -->
+	<div class = "filters mb-3">
+		<div class = "filter-group">
+			<label for = "searchFilter">Search</label>
+			<input class = "form-control" id = "searchFilter" placeholder = "Search by nickname or virtual ID..."
+				   type = "text">
+		</div>
+		<div class = "filter-group">
+			<label for = "groupFilter">User Group</label>
+			<select class = "form-control" id = "groupFilter">
+				<option value = "">All Groups</option>
+				<option value = "HQ">HQ</option>
+				<option value = "STF">Staff</option>
+				<option value = "PAX">Passenger</option>
+			</select>
+		</div>
+		<div class = "filter-group">
+			<label for = "statusFilter">Status</label>
+			<select class = "form-control" id = "statusFilter">
+				<option value = "">All Status</option>
+				<option value = "active">Active</option>
+				<option value = "inactive">Inactive</option>
+			</select>
+		</div>
+		<button class = "btn btn-primary" onclick = "loadUsers(1)">
+			<i class = "fas fa-filter"></i> Apply Filters
+		</button>
+		<button class = "btn btn-secondary" onclick = "clearFilters()">
+			<i class = "fas fa-times"></i> Clear
+		</button>
+		<button class = "btn btn-success" onclick = "showCreateUserModal()">
+			<i class = "fas fa-plus"></i> Create User
+		</button>
+	</div>
+
+	<!-- Users Table -->
+	<div class = "card">
+		<h2 class = "text-lg fw-600 mb-2">Users</h2>
+		<div class = "table-container">
+			<table class = "table" id = "usersTable">
+				<thead>
+				<tr>
+					<th>ID</th>
+					<th>Nickname</th>
+					<th>Group</th>
+					<th>Miles</th>
+					<th>Status</th>
+					<th>Actions</th>
+				</tr>
+				</thead>
+				<tbody id = "usersTableBody">
+				<tr>
+					<td class = "loading-cell text-center" colspan = "6">
+						<i class = "fas fa-spinner fa-spin"></i> Loading users...
+					</td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class = "pagination" id = "pagination"></div>
+	</div>
+</div>
+
+<!-- User Details Modal -->
+<div class = "modal" id = "userModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h2>User Details</h2>
+			<button class = "modal-close">&times;</button>
+		</div>
+		<div class = "modal-body" id = "modalBody">
+			<!-- Dynamically loaded -->
+		</div>
+	</div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class = "modal" id = "resetPasswordModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h2>Reset Password</h2>
+			<button class = "modal-close">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<form id = "resetPasswordForm">
+				<input id = "resetUserId" type = "hidden">
+				<div class = "form-group">
+					<label class = "required" for = "resetNewPassword">New Password</label>
+					<input class = "form-control" id = "resetNewPassword" minlength = "6"
+						   placeholder = "Enter new password (min 6 characters)" required
+						   type = "password">
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "resetConfirmPassword">Confirm New Password</label>
+					<input class = "form-control" id = "resetConfirmPassword" minlength = "6"
+						   placeholder = "Confirm new password" required
+						   type = "password">
+				</div>
+				<div class = "form-actions">
+					<button class = "btn btn-secondary" onclick = "closeResetPasswordModal()" type = "button">Cancel
+					</button>
+					<button class = "btn btn-primary" type = "submit">Reset Password</button>
+				</div>
+			</form>
+			<div id = "resetPasswordMessage" style = "display: none; margin-top: 1rem;"></div>
+		</div>
+	</div>
+</div>
+
+<!-- Create User Modal -->
+<div class = "modal" id = "createUserModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h2>Create New User</h2>
+			<button class = "modal-close">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<form id = "createUserForm">
+				<div class = "form-group">
+					<label class = "required" for = "createNickname">Nickname</label>
+					<input class = "form-control" id = "createNickname" name = "nickname" required type = "text">
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "createPassword">Password</label>
+					<input class = "form-control" id = "createPassword" minlength = "6" name = "password" required
+						   type = "password">
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "createUserGroup">User Group</label>
+					<select class = "form-control" id = "createUserGroup" name = "user_group" required>
+						<option value = "PAX">Passenger</option>
+						<option value = "STF">Staff</option>
+						<option value = "HQ">HQ</option>
+					</select>
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "createSubgroup">Subgroup</label>
+					<input class = "form-control" id = "createSubgroup" name = "subgroup" placeholder = "e.g., 24DEP"
+						   required
+						   type = "text">
+				</div>
+				<div class = "form-group">
+					<label for = "createVirtualId">Virtual ID (Roblox)</label>
+					<input class = "form-control" id = "createVirtualId" name = "virtual_id" type = "number">
+				</div>
+				<div class = "form-group">
+					<label for = "createSocialId">Social ID (Discord)</label>
+					<input class = "form-control" id = "createSocialId" name = "social_id" type = "number">
+				</div>
+				<div class = "form-group">
+					<label for = "createStatus">Status</label>
+					<select class = "form-control" id = "createStatus" name = "status">
+						<option value = "active">Active</option>
+						<option value = "inactive">Inactive</option>
+					</select>
+				</div>
+				<div class = "form-actions">
+					<button class = "btn btn-secondary" onclick = "closeCreateUserModal()" type = "button">Cancel
+					</button>
+					<button class = "btn btn-primary" type = "submit">Create User</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_users.js"></script>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "flex-center" style = "min-height: 70vh;">
+		<div class = "card" style = "max-width: 440px; width: 100%;">
+			<div class = "filters" style = "padding: 0.3rem; background: var(--bg-input); margin-bottom: 1.5rem;">
+				<button class = "btn btn-primary btn-block" data-tab = "login"
+						style = "flex: 1; background: var(--accent); color: var(--bg);">Login
+				</button>
+				<button class = "btn btn-secondary btn-block" data-tab = "register"
+						style = "flex: 1; background: transparent; color: var(--text-secondary); border: none;">Register
+				</button>
+			</div>
+
+			<!-- Login Form -->
+			<form class = "auth-form active" id = "loginForm">
+				<div class = "text-center mb-3">
+					<h2 class = "text-2xl">Welcome Back</h2>
+					<p class = "text-secondary">Sign in to your {{ AIRLINE_NAME }} account</p>
+				</div>
+
+				<div class = "form-group">
+					<label for = "loginUsername">Username</label>
+					<div style = "position: relative;">
+						<input class = "form-control" id = "loginUsername" name = "username"
+							   placeholder = "Enter your username" required
+							   style = "padding-left: 2.8rem;" type = "text">
+						<i class = "fas fa-user"
+						   style = "position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+					</div>
+				</div>
+
+				<div class = "form-group">
+					<label for = "loginPassword">Password</label>
+					<div style = "position: relative;">
+						<input class = "form-control" id = "loginPassword" name = "password"
+							   placeholder = "Enter your password" required
+							   style = "padding-left: 2.8rem;" type = "password">
+						<i class = "fas fa-lock"
+						   style = "position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+					</div>
+				</div>
+
+				<button class = "btn btn-primary btn-block btn-large" type = "submit">
+					<i class = "fas fa-sign-in-alt"></i> Sign In
+				</button>
+			</form>
+
+			<!-- Register Form -->
+			<form class = "auth-form" id = "registerForm" style = "display: none;">
+				<div class = "text-center mb-3">
+					<h2 class = "text-2xl">Create Account</h2>
+					<p class = "text-secondary">Join {{ AIRLINE_NAME }} today</p>
+				</div>
+
+				<div class = "form-group">
+					<label for = "regNickname">Nickname</label>
+					<div style = "position: relative;">
+						<input class = "form-control" id = "regNickname" name = "nickname"
+							   placeholder = "Choose a nickname" required
+							   style = "padding-left: 2.8rem;" type = "text">
+						<i class = "fas fa-user-tag"
+						   style = "position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+					</div>
+				</div>
+
+				<div class = "form-group">
+					<label for = "regPassword">Password</label>
+					<div style = "position: relative;">
+						<input class = "form-control" id = "regPassword" minlength = "6" name = "password"
+							   placeholder = "Min 6 characters"
+							   required style = "padding-left: 2.8rem;" type = "password">
+						<i class = "fas fa-lock"
+						   style = "position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+					</div>
+				</div>
+
+				<div class = "form-group">
+					<label for = "regConfirmPassword">Confirm Password</label>
+					<div style = "position: relative;">
+						<input class = "form-control" id = "regConfirmPassword" name = "confirm_password"
+							   placeholder = "Confirm your password" required style = "padding-left: 2.8rem;"
+							   type = "password">
+						<i class = "fas fa-lock"
+						   style = "position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+					</div>
+				</div>
+
+				<div class = "form-group">
+					<label class = "checkbox">
+						<input name = "terms" required type = "checkbox">
+						<span>I agree to the <a href = "/tos" target = "_blank">Terms of Service</a> and <a
+								href = "/privacy-policy" target = "_blank">Privacy Policy</a></span>
+					</label>
+				</div>
+
+				<button class = "btn btn-primary btn-block btn-large" type = "submit">
+					<i class = "fas fa-user-plus"></i> Create Account
+				</button>
+			</form>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/public/login.js"></script>
+{% endblock %}

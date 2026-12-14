@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-users"></i> Team Management</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Team Management</span>
+		</div>
+	</div>
+
+	<div id = "adminAlerts"></div>
+
+	<div class = "admin-actions flex gap-1 flex-wrap mb-2">
+		<button class = "btn btn-primary" id = "addMemberBtn">
+			<i class = "fas fa-plus"></i> Add New Team Member
+		</button>
+		<button class = "btn btn-secondary" id = "refreshBtn">
+			<i class = "fas fa-sync-alt"></i> Refresh
+		</button>
+	</div>
+
+	<div class = "card">
+		<h2 class = "text-lg fw-600 mb-2">Team Members</h2>
+		<div class = "table-container">
+			<table class = "table" id = "teamTable">
+				<thead>
+				<tr>
+					<th>Name</th>
+					<th>Position</th>
+					<th>Department</th>
+					<th>Experience</th>
+					<th>Status</th>
+					<th>Actions</th>
+				</tr>
+				</thead>
+				<tbody id = "teamTableBody">
+				<tr>
+					<td class = "loading-cell text-center" colspan = "6">
+						<i class = "fas fa-spinner fa-spin"></i> Loading team data...
+					</td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+<!-- Member Modal -->
+<div class = "modal" id = "memberModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h3 id = "modalTitle">Add New Team Member</h3>
+			<button class = "modal-close">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<form id = "memberForm">
+				<input id = "memberId" type = "hidden">
+
+				<div class = "form-row">
+					<div class = "form-group">
+						<label class = "required" for = "memberName">Full Name</label>
+						<input class = "form-control" id = "memberName" name = "name" placeholder = "e.g., John Smith"
+							   required
+							   type = "text">
+					</div>
+					<div class = "form-group">
+						<label class = "required" for = "memberPosition">Position</label>
+						<input class = "form-control" id = "memberPosition" name = "position"
+							   placeholder = "e.g., Senior Captain" required
+							   type = "text">
+					</div>
+				</div>
+
+				<div class = "form-row">
+					<div class = "form-group">
+						<label for = "memberRole">Role/Title</label>
+						<input class = "form-control" id = "memberRole" name = "role"
+							   placeholder = "e.g., Captain, Flight Attendant"
+							   type = "text">
+					</div>
+					<div class = "form-group">
+						<label class = "required" for = "memberDepartment">Department</label>
+						<select class = "form-control" id = "memberDepartment" name = "subgroup" required>
+							<option value = "">Select department</option>
+							<option value = "pilots">Flight Crew</option>
+							<option value = "cabin">Cabin Crew</option>
+							<option value = "operations">Operations</option>
+							<option value = "maintenance">Maintenance</option>
+							<option value = "management">Management</option>
+							<option value = "support">Support Staff</option>
+						</select>
+					</div>
+				</div>
+
+				<div class = "form-row">
+					<div class = "form-group">
+						<label for = "memberExperience">Years of Experience</label>
+						<input class = "form-control" id = "memberExperience" max = "50" min = "0"
+							   name = "years_experience" placeholder = "e.g., 10" type = "number">
+					</div>
+					<div class = "form-group">
+						<label for = "memberOrder">Display Order</label>
+						<input class = "form-control" id = "memberOrder" name = "display_order"
+							   placeholder = "Order in list"
+							   type = "number" value = "0">
+					</div>
+				</div>
+
+				<div class = "form-group">
+					<label for = "memberDescription">Bio/Description</label>
+					<textarea class = "form-control" id = "memberDescription" name = "description"
+							  placeholder = "Professional background, achievements, etc."
+							  rows = "4"></textarea>
+				</div>
+
+				<div class = "form-row">
+					<div class = "form-group">
+						<label for = "memberImage">Image URL</label>
+						<input class = "form-control" id = "memberImage" name = "image"
+							   placeholder = "URL to profile photo"
+							   type = "text">
+					</div>
+					<div class = "form-group">
+						<label for = "memberLink">Profile Link</label>
+						<input class = "form-control" id = "memberLink" name = "link"
+							   placeholder = "URL to social media or profile"
+							   type = "text">
+					</div>
+				</div>
+
+				<div class = "form-group">
+					<label for = "memberStatus">Status</label>
+					<select class = "form-control" id = "memberStatus" name = "is_active">
+						<option value = "true">Active</option>
+						<option value = "false">Inactive</option>
+					</select>
+				</div>
+
+				<input name = "about_group" type = "hidden" value = "team">
+
+				<div class = "form-actions">
+					<button class = "btn btn-secondary" id = "cancelMemberBtn" type = "button">Cancel</button>
+					<button class = "btn btn-primary" type = "submit">Save Member</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_team.js"></script>
+{% endblock %}

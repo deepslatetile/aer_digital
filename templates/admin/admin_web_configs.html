@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-file-alt"></i> Pages Management</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Pages</span>
+		</div>
+	</div>
+
+	<div id = "adminAlerts"></div>
+
+	<div class = "card mb-3">
+		<div class = "controls-header flex-between flex-wrap gap-2">
+			<h2 class = "text-lg fw-600">Page Controls</h2>
+			<button class = "btn btn-primary" id = "createPageBtn">
+				<i class = "fas fa-plus"></i> Add New Page
+			</button>
+		</div>
+		<div class = "filters" style = "padding: 0; border: none; background: transparent; margin-top: 0.5rem;">
+			<div class = "filter-group">
+				<label for = "stateFilter">Filter by status:</label>
+				<select class = "form-control" id = "stateFilter">
+					<option value = "-1">All Pages</option>
+					<option value = "1">Active in Navigation</option>
+					<option value = "0">Hidden from Navigation</option>
+				</select>
+			</div>
+		</div>
+	</div>
+
+	<div class = "card">
+		<h2 class = "text-lg fw-600 mb-2">Website Pages</h2>
+		<div class = "pages-container flex flex-column gap-1" id = "pagesList">
+			<div class = "loading">
+				<i class = "fas fa-spinner fa-spin"></i>
+				<p>Loading pages...</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Page Modal -->
+<div class = "modal" id = "pageModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h3 id = "modalTitle">Add New Page</h3>
+			<button class = "modal-close">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<form id = "pageForm">
+				<input id = "pageId" type = "hidden">
+
+				<div class = "form-group">
+					<label class = "required" for = "pageName">Page URL</label>
+					<input class = "form-control" id = "pageName" name = "page_name"
+						   placeholder = "e.g., about, services, contact" required
+						   type = "text">
+					<small class = "text-muted">URL-friendly name (no spaces, special characters). This should match an
+												existing route in app.py</small>
+				</div>
+
+				<div class = "form-group">
+					<label class = "required" for = "pageDisplay">Display Name</label>
+					<input class = "form-control" id = "pageDisplay" name = "page_display"
+						   placeholder = "e.g., About Us, Our Services, Contact" required
+						   type = "text">
+					<small class = "text-muted">Name that will appear in the navigation menu</small>
+				</div>
+
+				<div class = "form-group">
+					<label for = "pageState">Navigation Status</label>
+					<select class = "form-control" id = "pageState" name = "state">
+						<option value = "1">Visible in navigation</option>
+						<option value = "0">Hidden from navigation</option>
+					</select>
+					<small class = "text-muted">Hidden pages are still accessible via direct URL</small>
+				</div>
+
+				<div class = "form-actions">
+					<button class = "btn btn-secondary" id = "cancelBtn" type = "button">Cancel</button>
+					<button class = "btn btn-primary" id = "submitBtn" type = "submit">
+						<i class = "fas fa-save"></i> Save Page
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+<!-- Delete Modal -->
+<div class = "modal" id = "deleteModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h3>Confirm Deletion</h3>
+			<button class = "modal-close">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<p>Are you sure you want to delete the page "<span id = "deletePageName"></span>"?</p>
+			<p class = "text-warning" style = "color: var(--warning);">This will remove it from navigation
+																	   management!</p>
+			<div class = "form-actions">
+				<button class = "btn btn-secondary" id = "cancelDeleteBtn" type = "button">Cancel</button>
+				<button class = "btn btn-danger" id = "confirmDeleteBtn" type = "button">
+					<i class = "fas fa-trash"></i> Delete Page
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_web_configs.js"></script>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-plus-circle"></i> Create New Flight</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Create Flight</span>
+		</div>
+	</div>
+
+	<div id = "adminAlerts"></div>
+
+	<div class = "card">
+		<h2 class = "text-lg fw-600 mb-2">Flight Details</h2>
+		<form id = "createFlightForm">
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "flightNumber">Flight Number</label>
+					<input class = "form-control" id = "flightNumber" name = "flight_number" placeholder = "e.g., AU101"
+						   required
+						   type = "text">
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "aircraft">Aircraft Type</label>
+					<input class = "form-control" id = "aircraft" name = "aircraft" placeholder = "e.g., B737-800"
+						   required
+						   type = "text">
+				</div>
+			</div>
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "departure">Departure Airport</label>
+					<input class = "form-control" id = "departure" name = "departure" placeholder = "e.g., Paris CDG"
+						   required
+						   type = "text">
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "arrival">Arrival Airport</label>
+					<input class = "form-control" id = "arrival" name = "arrival" placeholder = "e.g., New York JFK"
+						   required
+						   type = "text">
+				</div>
+			</div>
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label for = "ptfs_departure">PTFS Departure Code</label>
+					<input class = "form-control" id = "ptfs_departure" name = "ptfs_departure"
+						   placeholder = "e.g., IRFD"
+						   type = "text">
+				</div>
+				<div class = "form-group">
+					<label for = "ptfs_arrival">PTFS Arrival Code</label>
+					<input class = "form-control" id = "ptfs_arrival" name = "ptfs_arrival" placeholder = "e.g., ITKO"
+						   type = "text">
+				</div>
+			</div>
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "route_type">Route Display Type</label>
+					<select class = "form-control" id = "route_type" name = "route_type" required>
+						<option value = "ptfs">PTFS (Show airport name with PTFS code)</option>
+						<option value = "real">Real (Show only airport name)</option>
+					</select>
+				</div>
+			</div>
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "datetime">Departure Time</label>
+					<input class = "form-control" id = "datetime" name = "datetime" required type = "datetime-local">
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "arrival_time">Arrival Time</label>
+					<input class = "form-control" id = "arrival_time" name = "arrival_time" required
+						   type = "datetime-local">
+				</div>
+			</div>
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "status">Flight Status</label>
+					<div class = "combo-input-container" style = "display: flex; flex-direction: column; gap: 0.5rem;">
+						<select class = "form-control" id = "status" name = "status" required>
+							<option value = "On time">On time</option>
+							<option value = "Check-In">Check-In</option>
+							<option value = "Enroute">Enroute</option>
+							<option value = "Arrived">Arrived</option>
+							<option value = "Delayed">Delayed</option>
+							<option value = "Cancelled">Cancelled</option>
+							<option value = "custom">Custom...</option>
+						</select>
+						<input class = "form-control" id = "status_custom" name = "status_custom"
+							   placeholder = "Enter custom status"
+							   style = "display: none;" type = "text">
+					</div>
+				</div>
+				<div class = "form-group">
+					<label for = "meal">Meal Service</label>
+					<div class = "combo-input-container" style = "display: flex; flex-direction: column; gap: 0.5rem;">
+						<select class = "form-control" id = "meal" name = "meal">
+							<option value = "Standard Meal Service">Standard Meal Service</option>
+							<option value = "Drinks Only">Drinks Only</option>
+							<option value = "custom">Custom...</option>
+						</select>
+						<input class = "form-control" id = "meal_custom" name = "meal_custom"
+							   placeholder = "Enter custom meal service"
+							   style = "display: none;" type = "text">
+					</div>
+				</div>
+			</div>
+
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "seatmap">Seatmap Configuration</label>
+					<select class = "form-control" id = "seatmap" name = "seatmap" required>
+						<option value = "">Select</option>
+					</select>
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "boarding_pass_default">Boarding Pass Style</label>
+					<select class = "form-control" id = "boarding_pass_default" name = "boarding_pass_default" required>
+						<option value = "">Select</option>
+					</select>
+				</div>
+			</div>
+
+			<div class = "form-group">
+				<label>Available Services</label>
+				<div class = "checkboxes-container" id = "servicesCheckboxes"
+					 style = "display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem; padding: 1rem; background: var(--bg-input); border-radius: var(--radius-sm); border: 1px solid var(--border);">
+					<div class = "text-muted">Loading services...</div>
+				</div>
+			</div>
+
+			<div class = "form-actions">
+				<button class = "btn btn-secondary" id = "previewBtn" type = "button">
+					<i class = "fas fa-eye"></i> Preview
+				</button>
+				<button class = "btn btn-primary" id = "createBtn" type = "submit">
+					<i class = "fas fa-plus"></i> Create Flight
+				</button>
+			</div>
+		</form>
+	</div>
+
+	<div class = "card mt-3" id = "previewSection" style = "display: none;">
+		<h3 class = "text-lg fw-600 mb-2">Flight Preview</h3>
+		<div id = "flightPreview"></div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_flights.js"></script>
+{% endblock %}

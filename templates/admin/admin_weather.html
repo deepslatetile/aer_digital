@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-cloud-sun"></i> Weather Management</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Weather Management</span>
+		</div>
+	</div>
+
+	<div class = "card mb-3">
+		<div class = "weather-controls">
+			<div class = "airport-search flex gap-1 flex-wrap" style = "align-items: center;">
+				<input class = "form-control" id = "icaoCode" maxlength = "4"
+					   placeholder = "Enter ICAO code (e.g., UNKL)"
+					   style = "width: 120px; text-transform: uppercase; text-align: center;" type = "text"
+					   value = "UNKL">
+				<button class = "btn btn-primary" onclick = "fetchWeather()">
+					<i class = "fas fa-search"></i> Get Weather
+				</button>
+				<button class = "btn btn-secondary" onclick = "fetchMultipleStations()">
+					<i class = "fas fa-layer-group"></i> Multiple Stations
+				</button>
+				<button class = "btn btn-secondary" onclick = "showCacheManagement()">
+					<i class = "fas fa-database"></i> Cache
+				</button>
+			</div>
+
+			<div class = "favorite-stations"
+				 style = "margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+				<h3 class = "text-sm text-secondary mb-1">Quick Access</h3>
+				<div class = "station-buttons flex gap-1 flex-wrap">
+					<button class = "btn btn-small btn-secondary" onclick = "setICAO('UNKL')">UNKL (Krasnoyarsk)
+					</button>
+					<button class = "btn btn-small btn-secondary" onclick = "setICAO('UUEE')">UUEE (Moscow)</button>
+					<button class = "btn btn-small btn-secondary" onclick = "setICAO('UUDD')">UUDD (Domodedovo)</button>
+					<button class = "btn btn-small btn-secondary" onclick = "setICAO('URSS')">URSS (Sochi)</button>
+					<button class = "btn btn-small btn-secondary" onclick = "setICAO('UHWW')">UHWW (Vladivostok)
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class = "alert-message" id = "alertMessage" style = "display: none;"></div>
+
+	<div class = "weather-display">
+		<div class = "loading-spinner" id = "loadingSpinner" style = "display: none;">
+			<i class = "fas fa-spinner fa-spin"></i>
+			<p>Loading weather data...</p>
+		</div>
+
+		<div class = "weather-cards grid grid-2" id = "weatherCards" style = "display: none;"></div>
+
+		<div class = "empty-state" id = "emptyState">
+			<i class = "fas fa-cloud"></i>
+			<h3>No Weather Data</h3>
+			<p>Enter an ICAO code and click "Get Weather" to load METAR data</p>
+		</div>
+	</div>
+</div>
+
+<!-- Multi Station Modal -->
+<div class = "modal" id = "multiStationModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h3>Multiple Weather Stations</h3>
+			<button class = "modal-close" onclick = "closeMultiStationModal()">
+				<i class = "fas fa-times"></i>
+			</button>
+		</div>
+		<div class = "modal-body">
+			<div class = "station-input-group flex gap-1 flex-wrap" style = "margin-bottom: 1rem;">
+				<input class = "form-control" id = "multiStationsInput"
+					   placeholder = "Enter ICAO codes separated by commas (e.g., UNKL,UUEE,UUDD)"
+					   style = "flex: 1; min-width: 200px; text-transform: uppercase;"
+					   type = "text"
+					   value = "UNKL,UUEE,UUDD,URSS,UHWW">
+				<button class = "btn btn-primary" onclick = "fetchMultipleStationsData()">
+					<i class = "fas fa-download"></i> Fetch All
+				</button>
+			</div>
+			<div class = "stations-results" id = "multiStationsResults"></div>
+		</div>
+	</div>
+</div>
+
+<!-- Cache Modal -->
+<div class = "modal" id = "cacheModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h3>Weather Cache Management</h3>
+			<button class = "modal-close" onclick = "closeCacheModal()">
+				<i class = "fas fa-times"></i>
+			</button>
+		</div>
+		<div class = "modal-body">
+			<div class = "cache-controls flex gap-1 flex-wrap mb-2">
+				<button class = "btn btn-primary" onclick = "getCacheStatus()">
+					<i class = "fas fa-info-circle"></i> Get Cache Status
+				</button>
+				<button class = "btn btn-danger" onclick = "clearWeatherCache()">
+					<i class = "fas fa-trash"></i> Clear Cache
+				</button>
+			</div>
+			<div class = "cache-status" id = "cacheStatus">
+				<div class = "cache-info-placeholder text-center text-muted">
+					<i class = "fas fa-database" style = "font-size: 2rem; margin-bottom: 0.5rem;"></i>
+					<p>Click "Get Cache Status" to view cache information</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_weather.js"></script>
+{% endblock %}

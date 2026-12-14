@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-ticket-alt"></i> Bookings</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Bookings</span>
+		</div>
+	</div>
+
+	<div class = "admin-actions flex gap-1 flex-wrap mb-2">
+		<button class = "btn btn-primary" onclick = "openQrScanner()">
+			<i class = "fas fa-qrcode"></i> Scan QR
+		</button>
+	</div>
+
+	<div class = "filters mb-3">
+		<div class = "filter-group">
+			<label for = "flightFilter">Flight Number</label>
+			<input class = "form-control" id = "flightFilter" placeholder = "Filter by flight number..." type = "text">
+		</div>
+		<button class = "btn btn-primary" onclick = "applyFilters()">
+			<i class = "fas fa-filter"></i> Apply Filters
+		</button>
+		<button class = "btn btn-secondary" onclick = "clearFilters()">
+			<i class = "fas fa-times"></i> Clear
+		</button>
+	</div>
+
+	<div class = "card">
+		<h2 class = "text-lg fw-600 mb-2">Bookings</h2>
+		<div id = "bookingsContainer">
+			<div class = "loading">
+				<i class = "fas fa-spinner fa-spin"></i>
+				<p>Loading bookings...</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Booking Modal -->
+<div class = "modal" id = "bookingModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h2>Booking Details</h2>
+			<button class = "modal-close" onclick = "closeModal()">&times;</button>
+		</div>
+		<div class = "modal-body" id = "modalBody"></div>
+	</div>
+</div>
+
+<!-- QR Scanner Modal -->
+<div class = "modal" id = "qrScannerModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h2><i class = "fas fa-qrcode"></i> Scan QR Code</h2>
+			<button class = "modal-close" onclick = "closeQrScanner()">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<div id = "qr-reader" style = "width:100%; max-width:400px; margin:0 auto; min-height: 300px;"></div>
+			<div id = "qr-result" style = "margin-top:1rem;"></div>
+			<div style = "margin-top:1rem; text-align:center;">
+				<p class = "text-muted">Or upload an image with QR code:</p>
+				<input accept = "image/*" id = "qrFileInput" onchange = "uploadQrImage(event)"
+					   style = "background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.4rem 0.6rem; color: var(--text); font-family: var(--font); font-size: 0.85rem; cursor: pointer; width: 100%; max-width: 350px; margin: 0 auto; display: block;"
+					   type = "file">
+			</div>
+			<div style = "margin-top:0.5rem; text-align:center;">
+				<button class = "btn btn-secondary btn-small" onclick = "initQrScanner()">
+					<i class = "fas fa-redo"></i> Restart Scanner
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src = "/static/js/admin/admin_bookings.js"></script>
+{% endblock %}

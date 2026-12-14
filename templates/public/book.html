@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class = "section">
+	<h1 class = "text-2xl text-center mb-3">Book a Flight</h1>
+
+	<!-- Steps -->
+	<div class = "steps">
+		<div class = "step active" data-step = "1">
+			<div class = "step-number">1</div>
+			<div class = "step-label">Select Flight</div>
+		</div>
+		<div class = "step" data-step = "2">
+			<div class = "step-number">2</div>
+			<div class = "step-label">Passenger Info</div>
+		</div>
+		<div class = "step" data-step = "3">
+			<div class = "step-number">3</div>
+			<div class = "step-label">Select Services</div>
+		</div>
+		<div class = "step" data-step = "4">
+			<div class = "step-number">4</div>
+			<div class = "step-label">Choose Seat</div>
+		</div>
+		<div class = "step" data-step = "5">
+			<div class = "step-number">5</div>
+			<div class = "step-label">Confirmation</div>
+		</div>
+	</div>
+
+	<!-- Step 1: Select Flight -->
+	<div class = "card booking-step active" id = "step1" style = "display: block;">
+		<h2 class = "text-lg mb-2">Select Your Flight</h2>
+		<div class = "flight-selection">
+			<div class = "search-box mb-2">
+				<input class = "form-control" id = "flightSearch" placeholder = "Search flights..." type = "text">
+				<i class = "fas fa-search"></i>
+			</div>
+			<div class = "grid grid-1" id = "flightList">
+				<!-- Loaded via JS -->
+			</div>
+		</div>
+		<div style = "display: flex; justify-content: flex-end; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+			<button class = "btn btn-primary" disabled id = "selectFlightBtn" onclick = "nextStep(2)">
+				Select Flight
+			</button>
+		</div>
+	</div>
+
+	<!-- Step 2: Passenger Info -->
+	<div class = "card booking-step" id = "step2" style = "display: none;">
+		<h2 class = "text-lg mb-2">Passenger Information</h2>
+		<div class = "passenger-form">
+			<div class = "form-group">
+				<label class = "required" for = "passengerName">Your name</label>
+				<input class = "form-control" id = "passengerName" required type = "text">
+			</div>
+			<div class = "form-row">
+				<div class = "form-group">
+					<label class = "required" for = "discordId">Discord ID</label>
+					<input class = "form-control" id = "discordId" required type = "text">
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "userId">Roblox ID</label>
+					<input class = "form-control" id = "userId" required type = "text">
+				</div>
+			</div>
+			<div class = "form-group">
+				<label for = "specialRequests">Special Requests</label>
+				<textarea class = "form-control" id = "specialRequests"
+						  placeholder = "Any special requests or requirements..."
+						  rows = "3"></textarea>
+			</div>
+			<div class = "alert alert-info" id = "authInfo" style = "display: none;">
+				<i class = "fas fa-info-circle"></i> If you are logged in, you can <a href = "#"
+																					  onclick = "loadProfileInfo()">load
+																													your
+																													profile
+																													information</a>
+													 automatically.
+			</div>
+		</div>
+		<div style = "display: flex; justify-content: space-between; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+			<button class = "btn btn-secondary" onclick = "prevStep(1)">Back</button>
+			<button class = "btn btn-primary" onclick = "nextStep(3)">Continue</button>
+		</div>
+	</div>
+
+	<!-- Step 3: Services -->
+	<div class = "card booking-step" id = "step3" style = "display: none;">
+		<h2 class = "text-lg mb-2">Additional Services</h2>
+		<div class = "services-selection">
+			<div class = "grid grid-2" id = "servicesList">
+				<!-- Loaded via JS -->
+			</div>
+		</div>
+		<div class = "selected-services card mt-2">
+			<h3 class = "text-sm fw-600 mb-1">Selected Services</h3>
+			<div class = "selected-list" id = "selectedServicesList">
+				<p class = "text-muted">No services selected</p>
+			</div>
+		</div>
+		<div style = "display: flex; justify-content: space-between; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+			<button class = "btn btn-secondary" onclick = "prevStep(2)">Back</button>
+			<button class = "btn btn-primary" onclick = "nextStep(4)">Continue</button>
+		</div>
+	</div>
+
+	<!-- Step 4: Seat Selection -->
+	<div class = "card booking-step" id = "step4" style = "display: none;">
+		<h2 class = "text-lg mb-2">Choose Your Seat</h2>
+		<div class = "seat-selection" style = "gap: 2rem;">
+			<div class = "seatmap-container">
+				<div class = "seatmap" id = "seatmap">
+					<!-- Loaded via JS -->
+				</div>
+			</div>
+			<div class = "seatmap-sidebar" style = "display: flex; flex-direction: column; gap: 1.5rem;">
+				<div class = "seatmap-legend card" style = "background: var(--bg-input);">
+					{% for class_key, display_name in seat_classes.items() %}
+					<div class = "legend-item">
+						<div class = "seat {{ class_key }}"></div>
+						<span class = "text-sm">{{ display_name }}</span>
+					</div>
+					{% endfor %}
+				</div>
+				<div class = "seat-info card" style = "background: var(--bg-input);">
+					<h3 class = "text-sm mb-1">Selected Seat: <span class = "text-accent" id = "selectedSeatDisplay">None</span>
+					</h3>
+					<div class = "seat-details text-secondary text-sm" id = "seatDetails">
+						<p>Please select a seat from the map</p>
+					</div>
+					<div class = "price-info" id = "priceInfo"
+						 style = "display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+						<div class = "price-amount text-2xl text-accent text-center" id = "priceAmount">{{
+						                                                                                CURRENCY_SYMBOL
+						                                                                                }}0
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div style = "display: flex; justify-content: space-between; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+			<button class = "btn btn-secondary" onclick = "prevStep(3)">Back</button>
+			<button class = "btn btn-primary" disabled id = "confirmSeatBtn" onclick = "nextStep(5)">
+				Confirm Selection
+			</button>
+		</div>
+	</div>
+
+	<!-- Step 5: Confirmation -->
+	<div class = "card booking-step" id = "step5" style = "display: none;">
+		<h2 class = "text-lg mb-2">Booking Confirmation</h2>
+		<div class = "confirmation-summary grid grid-2">
+			<div class = "summary-section card" style = "background: var(--bg-input);">
+				<h3 class = "text-sm fw-600 mb-1"
+					style = "border-bottom: 1px solid var(--border); padding-bottom: 0.3rem;">Flight Details</h3>
+				<div id = "flightSummary"></div>
+			</div>
+			<div class = "summary-section card" style = "background: var(--bg-input);">
+				<h3 class = "text-sm fw-600 mb-1"
+					style = "border-bottom: 1px solid var(--border); padding-bottom: 0.3rem;">Passenger Information</h3>
+				<div id = "passengerSummary"></div>
+			</div>
+			<div class = "summary-section card" style = "background: var(--bg-input);">
+				<h3 class = "text-sm fw-600 mb-1"
+					style = "border-bottom: 1px solid var(--border); padding-bottom: 0.3rem;">Services</h3>
+				<div id = "servicesSummary"></div>
+			</div>
+			<div class = "summary-section card" style = "background: var(--bg-input);">
+				<h3 class = "text-sm fw-600 mb-1"
+					style = "border-bottom: 1px solid var(--border); padding-bottom: 0.3rem;">Seat Selection</h3>
+				<div id = "seatSummary"></div>
+			</div>
+			<div class = "summary-section card" style = "background: var(--bg-input); grid-column: 1 / -1;">
+				<h3 class = "text-sm fw-600 mb-1"
+					style = "border-bottom: 1px solid var(--border); padding-bottom: 0.3rem;">Price Summary</h3>
+				<div id = "priceSummary"></div>
+			</div>
+		</div>
+		<div style = "display: flex; justify-content: space-between; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+			<button class = "btn btn-secondary" onclick = "prevStep(4)">Back</button>
+			<button class = "btn btn-primary" id = "completeBookingBtn" onclick = "completeBooking()">
+				<i class = "fas fa-check"></i> Complete Booking
+			</button>
+		</div>
+	</div>
+
+	<!-- Step 6: Success -->
+	<div class = "card booking-step" id = "step6" style = "display: none;">
+		<h2 class = "text-lg text-center mb-2">Booking Confirmed!</h2>
+		<div class = "success-message alert alert-success text-center">
+			<div class = "success-icon text-3xl mb-1">
+				<i class = "fas fa-check-circle"></i>
+			</div>
+			<h3 class = "text-lg fw-600">Your booking has been confirmed!</h3>
+			<p>Booking ID: <strong class = "text-accent" id = "bookingIdDisplay"></strong></p>
+		</div>
+
+		<div class = "boarding-pass-section card">
+			<h3 class = "text-sm fw-600 mb-2">Download Boarding Pass</h3>
+			<div class = "boarding-pass-actions flex gap-1 flex-wrap mb-2">
+				<button class = "btn btn-primary" onclick = "downloadBoardingPass('png')">
+					<i class = "fas fa-download"></i> Download PNG
+				</button>
+				<button class = "btn btn-primary" onclick = "downloadBoardingPass('pdf')">
+					<i class = "fas fa-file-pdf"></i> Download PDF
+				</button>
+				<button class = "btn btn-secondary" onclick = "generatePreview()">
+					<i class = "fas fa-eye"></i> Generate Preview
+				</button>
+			</div>
+
+			<div class = "boarding-pass-preview" id = "boardingPassPreview"
+				 style = "background: var(--bg-input); border-radius: var(--radius-sm); padding: 1rem; min-height: 300px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--border);">
+				<div class = "preview-placeholder text-center text-muted">
+					<i class = "fas fa-ticket-alt text-3xl mb-1" style = "color: var(--text-muted);"></i>
+					<p>Click "Generate Preview" to see your boarding pass</p>
+				</div>
+			</div>
+		</div>
+
+		<div style = "display: flex; justify-content: space-between; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+			<button class = "btn btn-secondary" onclick = "goToHome()">
+				<i class = "fas fa-home"></i> Back to Home
+			</button>
+			<button class = "btn btn-primary" onclick = "viewMyBookings()">
+				<i class = "fas fa-list"></i> View My Bookings
+			</button>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/public/book.js"></script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "flex-between mb-3">
+		<h1 class = "text-2xl">Flight Schedule</h1>
+	</div>
+
+	<div class = "filters mb-3">
+		<div class = "search-box" style = "flex: 1;">
+			<input class = "form-control" id = "searchInput" placeholder = "Search flights..." type = "text">
+			<i class = "fas fa-search"></i>
+		</div>
+	</div>
+
+	<div class = "grid grid-1" id = "scheduleList">
+		<!-- Loaded via JS -->
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/public/schedule.js"></script>
+{% endblock %}

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html data-theme = "dark" lang = "en">
+<head>
+	<meta charset = "UTF-8">
+	<meta content = "#0B353A" name = "theme-color"/>
+	<meta content = "width=device-width, initial-scale=1.0" name = "viewport">
+	<meta content = "yes" name = "mobile-web-app-capable">
+	<meta content = "default" name = "apple-mobile-web-app-status-bar-style">
+	<meta content = "{{ AIRLINE_NAME }}" name = "apple-mobile-web-app-title">
+
+	<link href = "/static/images/icon-192x192.png" rel = "apple-touch-icon">
+
+	<meta content = "{{ AIRLINE_NAME }}" property = "og:title">
+	<meta content = "Book tickets, get information and more - all in one place" property = "og:description">
+	<meta content = "https://{{ AIRLINE_URL }}.pythonanywhere.com/static/images/og-image.png" property = "og:image">
+	<meta content = "https://{{ AIRLINE_URL }}.pythonanywhere.com/" property = "og:url">
+
+	<title>{{ AIRLINE_NAME }}</title>
+	<link href = "/manifest.json" rel = "manifest">
+	<link href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel = "stylesheet">
+	<link href = "/static/styles/ui-kit.css" rel = "stylesheet">
+	<link href = "/static/images/favicon.ico" rel = "icon" type = "image/x-icon">
+	<meta content = "{{ csrf_token() }}" name = "csrf-token">
+
+	<script>
+		(
+				function () {
+					const theme = localStorage.getItem('theme') || 'dark';
+					document.documentElement.setAttribute('data-theme', theme);
+					const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+					if ( metaThemeColor ) {
+						metaThemeColor.content = theme === 'dark' ? '#1F2937' : '#F3F4F6';
+					}
+				}
+		)();
+	</script>
+	{% block extra_css %}{% endblock %}
+</head>
+<body>
+<header class = "header">
+	<div class = "container">
+		<nav class = "nav-container">
+			<div class = "logo">
+				<a href = "/">
+
+					<img alt = "{{ AIRLINE_NAME }}" class = "header_img logo-light desktop-only"
+						 src = "/static/images/logo_white.png" style = "display: none;">
+					<img alt = "{{ AIRLINE_NAME }}" class = "header_img logo-dark desktop-only"
+						 src = "/static/images/logo_white_dark.png" style = "display: none;">
+
+					<img alt = "{{ AIRLINE_NAME }}"
+						 class = "header_img header_img_mobile mobile logo-light"
+						 src = "/static/images/logo_white_square.png"
+						 style = "display: none;">
+					<img alt = "{{ AIRLINE_NAME }}"
+						 class = "header_img header_img_mobile mobile logo-dark"
+						 src = "/static/images/logo_white_square_dark.png"
+						 style = "display: none;">
+				</a>
+			</div>
+
+			<button aria-label = "Toggle menu" class = "mobile-menu-toggle" id = "mobileMenuToggle"
+					onclick = "toggleMobileMenu()">
+				<i class = "fas fa-bars"></i>
+			</button>
+
+			<ul class = "nav-menu" id = "navMenu">
+				<!-- Loaded via JS -->
+			</ul>
+
+			<div class = "header-right">
+				<button aria-label = "Toggle theme" class = "theme-toggle" id = "themeToggle">
+					<i class = "fas fa-moon"></i>
+				</button>
+
+				<div class = "auth-buttons" id = "authButtons">
+					<!-- Loaded via JS -->
+				</div>
+			</div>
+
+			<div class = "mobile-dropdown" id = "mobileDropdown">
+				<ul class = "mobile-dropdown-menu" id = "mobileDropdownMenu">
+					<!-- Loaded via JS -->
+				</ul>
+			</div>
+		</nav>
+	</div>
+</header>
+
+<main class = "main-content">
+	<div class = "container">
+		{% block content %}{% endblock %}
+	</div>
+</main>
+
+<footer class = "footer">
+	<div class = "container" id = "footercontainer">
+		<p>&copy; 2026 {{ AIRLINE_NAME }}. We are not affiliated with any real life companies or airlines.</p>
+		<p>Website provided by <a href = "https://discord.gg/URNVs3MsE7">&copy; AER</a></p>
+		<div class = "footer-links">
+			<a href = "/tos">Terms of Service</a>
+			<a href = "/privacy-policy">Privacy Policy</a>
+		</div>
+	</div>
+</footer>
+
+<script src = "/static/js/base.js"></script>
+<script>
+	// ===== СМЕНА ЛОГОТИПА ПРИ ПЕРЕКЛЮЧЕНИИ ТЕМЫ =====
+	function updateLogos(theme) {
+		const lightLogos = document.querySelectorAll('.logo-light');
+		const darkLogos = document.querySelectorAll('.logo-dark');
+
+		if ( theme === 'light' ) {
+			lightLogos.forEach(img => img.style.display = 'none');
+			darkLogos.forEach(img => img.style.display = '');
+		} else {
+			lightLogos.forEach(img => img.style.display = '');
+			darkLogos.forEach(img => img.style.display = 'none');
+		}
+	}
+
+	// При загрузке страницы
+	document.addEventListener('DOMContentLoaded', function () {
+		const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+		updateLogos(currentTheme);
+
+		// Слушаем клик по кнопке темы
+		const themeToggle = document.getElementById('themeToggle');
+		if ( themeToggle ) {
+			themeToggle.addEventListener('click', function () {
+				// Ждем пока тема изменится в base.js
+				setTimeout(function () {
+					const newTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+					updateLogos(newTheme);
+				}, 50);
+			});
+		}
+	});
+
+	if ( 'serviceWorker' in navigator ) {
+		navigator.serviceWorker.register('/service-worker.js')
+				 .then((registration) => {
+					 console.log('Service Worker registered successfully:', registration);
+				 })
+				 .catch((error) => {
+					 console.log('Service Worker registration failed:', error);
+				 });
+	}
+</script>
+<script>
+	const CURRENCY_SYMBOL = "{{ CURRENCY_SYMBOL }}";
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "page-header">
+		<h1><i class = "fas fa-users"></i> Our Team</h1>
+		<p class = "subtitle text-secondary">Meet the dedicated professionals behind {{ AIRLINE_NAME }}</p>
+	</div>
+
+	<div class = "filters mb-3">
+		<div class = "filter-group">
+			<label for = "departmentFilter">Filter by Department</label>
+			<select class = "form-control" id = "departmentFilter">
+				<option value = "all">All Departments</option>
+				<option value = "pilots">Flight Crew</option>
+				<option value = "cabin">Cabin Crew</option>
+				<option value = "operations">Operations</option>
+				<option value = "maintenance">Maintenance</option>
+				<option value = "management">Management</option>
+				<option value = "support">Support Staff</option>
+			</select>
+		</div>
+		<div class = "filter-group">
+			<label for = "sortFilter">Sort by</label>
+			<select class = "form-control" id = "sortFilter">
+				<option value = "name">Name</option>
+				<option value = "experience">Experience</option>
+				<option value = "position">Position</option>
+			</select>
+		</div>
+		<button class = "btn btn-secondary" id = "resetFilters">
+			<i class = "fas fa-redo"></i> Reset Filters
+		</button>
+	</div>
+
+	<div class = "grid grid-3" id = "teamContainer">
+		<div class = "loading" style = "grid-column: 1 / -1;">
+			<i class = "fas fa-spinner fa-spin"></i>
+			<p>Loading team information...</p>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/public/team.js"></script>
+{% endblock %}

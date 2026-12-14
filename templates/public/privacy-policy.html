@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "page-header">
+		<h1 id = "pageTitle">Privacy Policy</h1>
+		<div class = "page-meta text-muted text-sm">
+			<span id = "lastUpdated">Last updated: Loading...</span>
+		</div>
+	</div>
+
+	<div class = "card">
+		<div class = "card-body content-loading" id = "pageContent">
+			<div class = "loading">
+				<i class = "fas fa-spinner fa-spin"></i>
+				<p>Loading content...</p>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/public/privacy-policy.js"></script>
+{% endblock %}

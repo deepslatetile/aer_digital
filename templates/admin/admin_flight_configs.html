@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-sliders-h"></i> Flight Configs</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Flight Configs</span>
+		</div>
+	</div>
+
+	<div class = "admin-actions flex gap-1 flex-wrap mb-2">
+		<button class = "btn btn-primary" onclick = "showCreateModal()">
+			<i class = "fas fa-plus"></i> Create New Config
+		</button>
+		<div class = "search-box" style = "flex: 1; min-width: 200px;">
+			<input class = "form-control" id = "searchInput" placeholder = "Search configs..." type = "text">
+			<i class = "fas fa-search"></i>
+		</div>
+	</div>
+
+	<div class = "config-types flex gap-1 flex-wrap mb-2">
+		<button class = "type-btn btn btn-small btn-primary active" data-type = "all">All Configs</button>
+		<button class = "type-btn btn btn-small btn-secondary" data-type = "cabin_layout">Cabin Layouts</button>
+		<button class = "type-btn btn btn-small btn-secondary" data-type = "service">Services</button>
+		<button class = "type-btn btn btn-small btn-secondary" data-type = "boarding_style">Boarding Styles</button>
+	</div>
+
+	<div class = "configs-grid grid grid-3" id = "configsGrid">
+		<div class = "loading" style = "grid-column: 1 / -1;">
+			<i class = "fas fa-spinner fa-spin"></i>
+			<p>Loading flight configs...</p>
+		</div>
+	</div>
+</div>
+
+<!-- Config Modal -->
+<div class = "modal" id = "configModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h3 id = "modalTitle">Create Flight Config</h3>
+			<button class = "modal-close" onclick = "closeModal()">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<form id = "configForm">
+				<input id = "configId" type = "hidden">
+				<div class = "form-group">
+					<label class = "required" for = "configName">Name</label>
+					<input class = "form-control" id = "configName" required type = "text">
+				</div>
+				<div class = "form-group">
+					<label class = "required" for = "configType">Type</label>
+					<select class = "form-control" id = "configType" required>
+						<option value = "">Select type...</option>
+						<option value = "cabin_layout">Cabin Layout</option>
+						<option value = "service">Service</option>
+						<option value = "boarding_style">Boarding Style</option>
+					</select>
+				</div>
+				<div class = "form-group">
+					<label for = "configDescription">Description</label>
+					<textarea class = "form-control" id = "configDescription" rows = "3"></textarea>
+				</div>
+
+				<div id = "boardingStyleFields" style = "display: none;">
+					<div class = "form-group">
+						<label class = "required" for = "drawFunction">Draw Function</label>
+						<select class = "form-control" id = "drawFunction" required>
+							<option value = "">Select function...</option>
+							<option value = "default">Default</option>
+							<option value = "custom">Custom Function</option>
+						</select>
+						<small class = "text-muted">Python function for drawing the boarding pass</small>
+					</div>
+					<div class = "form-group" id = "customFunctionGroup" style = "display: none;">
+						<label class = "required" for = "customFunction">Custom Function Name</label>
+						<input class = "form-control" id = "customFunction" placeholder = "my_custom_style"
+							   type = "text">
+						<small class = "text-muted">Name of .py file in /bp_styles/ (without .py extension)</small>
+					</div>
+					<div class = "form-group">
+						<label for = "backgroundImage">Background Image</label>
+						<input class = "form-control" id = "backgroundImage" placeholder = "image.png" type = "text">
+						<small class = "text-muted">Name of .png file from /bp_styles/</small>
+					</div>
+					<div class = "form-group">
+						<label for = "backgroundUrl">Background URL</label>
+						<input class = "form-control" id = "backgroundUrl" placeholder = "https://example.com/image.png"
+							   type = "url">
+						<small class = "text-muted">Or external image URL</small>
+					</div>
+				</div>
+
+				<div class = "form-group">
+					<label class = "required" for = "configData">Data (JSON)</label>
+					<textarea class = "form-control" id = "configData" placeholder = '{"key": "value"}' required
+							  rows = "10"></textarea>
+					<small class = "text-muted">Enter valid JSON data for this configuration</small>
+				</div>
+			</form>
+		</div>
+		<div class = "modal-footer">
+			<button class = "btn btn-secondary" onclick = "closeModal()">Cancel</button>
+			<button class = "btn btn-primary" id = "saveConfigBtn" onclick = "saveConfig()">
+				<i class = "fas fa-save"></i> Save Config
+			</button>
+		</div>
+	</div>
+</div>
+
+<!-- Delete Modal -->
+<div class = "modal" id = "deleteModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h3>Confirm Delete</h3>
+			<button class = "modal-close" onclick = "closeDeleteModal()">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<p>Are you sure you want to delete config "<span id = "deleteConfigName"></span>"?</p>
+			<p class = "text-warning" style = "color: var(--warning);">This action cannot be undone.</p>
+		</div>
+		<div class = "modal-footer">
+			<button class = "btn btn-secondary" onclick = "closeDeleteModal()">Cancel</button>
+			<button class = "btn btn-danger" onclick = "confirmDelete()">
+				<i class = "fas fa-trash"></i> Delete
+			</button>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_flight_configs.js"></script>
+{% endblock %}

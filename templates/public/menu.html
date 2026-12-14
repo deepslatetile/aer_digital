@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "page-header">
+		<h1><i class = "fas fa-utensils"></i> In-Flight Menu</h1>
+		<p class = "subtitle text-secondary">Discover our exquisite culinary offerings for your journey</p>
+	</div>
+
+	<div class = "filters mb-3">
+		<div class = "filter-group">
+			<label for = "classSelect">Service Class</label>
+			<select class = "form-control" id = "classSelect" onchange = "filterMenu()">
+				<option value = "all">All Classes</option>
+			</select>
+		</div>
+		<div class = "filter-group">
+			<label for = "timeSelect">Meal Time</label>
+			<select class = "form-control" id = "timeSelect" onchange = "filterMenu()">
+				<option value = "all">All Times</option>
+			</select>
+		</div>
+	</div>
+
+	<div class = "menu-content">
+		<div class = "loading" id = "menuLoading">
+			<i class = "fas fa-spinner fa-spin"></i>
+			<p>Loading menu...</p>
+		</div>
+
+		<div class = "menu-items" id = "menuItems" style = "display: none;">
+			<!-- Loaded via JS -->
+		</div>
+
+		<div class = "empty-state" id = "noMeals" style = "display: none;">
+			<i class = "fas fa-utensils"></i>
+			<h3>No meals available</h3>
+			<p>No meals found for the selected filters</p>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/public/menu.js"></script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-comment-alt"></i> Phrases Management</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Phrases Management</span>
+		</div>
+	</div>
+
+	<div class = "card mb-3">
+		<div class = "add-phrase-form flex gap-1 flex-wrap">
+			<input class = "form-control" id = "newPhrase" maxlength = "500" placeholder = "Create new phrase..."
+				   style = "flex: 1; min-width: 200px;" type = "text">
+			<button class = "btn btn-primary" onclick = "addPhrase()">
+				<i class = "fas fa-plus"></i> Add
+			</button>
+		</div>
+
+		<div class = "import-export-actions flex gap-1 flex-wrap mt-2">
+			<button class = "btn btn-secondary" onclick = "exportPhrases()"
+					style = "flex: 1; min-width: 140px; justify-content: center;">
+				<i class = "fas fa-download"></i> Export Phrases
+			</button>
+			<label class = "btn btn-secondary"
+				   style = "flex: 1; min-width: 140px; justify-content: center; position: relative; overflow: hidden; cursor: pointer;">
+				<i class = "fas fa-upload"></i> Import Phrases
+				<input accept = ".json" id = "importFile" onchange = "importPhrases(event)"
+					   style = "position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;"
+					   type = "file">
+			</label>
+			<button class = "btn btn-danger" onclick = "clearAllPhrases()"
+					style = "flex: 1; min-width: 140px; justify-content: center;">
+				<i class = "fas fa-trash"></i> Clear All
+			</button>
+		</div>
+	</div>
+
+	<div class = "alert-message" id = "alertMessage" style = "display: none;"></div>
+
+	<div id = "phrasesContainer">
+		<div class = "empty-state" id = "emptyState">
+			<i class = "fas fa-comment-slash"></i>
+			<h3>Nothing here</h3>
+			<p>Add first with input above</p>
+		</div>
+		<div class = "phrases-grid grid grid-3" id = "phrasesGrid" style = "display: none;"></div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_phrases.js"></script>
+{% endblock %}

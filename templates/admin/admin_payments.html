@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-money-bill-wave"></i> Payments</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Payments</span>
+		</div>
+	</div>
+
+	<!-- Process Booking Payment -->
+	<div class = "card mb-3">
+		<h2 class = "text-lg fw-600 mb-2">Process Booking Payment</h2>
+		<div class = "payment-form">
+			<div class = "form-group">
+				<label for = "bookingId">Booking ID</label>
+				<div style = "display: flex; gap: 0.5rem;">
+					<input class = "form-control" id = "bookingId" placeholder = "Enter booking ID..." type = "text">
+					<button class = "btn btn-info" onclick = "loadBookingInfo()">
+						<i class = "fas fa-search"></i> Load Booking
+					</button>
+				</div>
+			</div>
+
+			<div class = "booking-info card" id = "bookingInfo"
+				 style = "background: var(--bg-input); border-left: 3px solid var(--accent); display: none;">
+				<div class = "info-grid grid grid-2 gap-1">
+					<div class = "info-item flex-between">
+						<span class = "label text-muted">Flight:</span>
+						<span class = "text fw-500" id = "infoFlight"></span>
+					</div>
+					<div class = "info-item flex-between">
+						<span class = "label text-muted">Passenger:</span>
+						<span class = "text fw-500" id = "infoPassenger"></span>
+					</div>
+					<div class = "info-item flex-between">
+						<span class = "label text-muted">Seat:</span>
+						<span class = "text fw-500" id = "infoSeat"></span>
+					</div>
+					<div class = "info-item flex-between">
+						<span class = "label text-muted">Services Total:</span>
+						<span class = "text-accent fw-600" id = "infoServicesTotal"></span>
+					</div>
+				</div>
+			</div>
+
+			<div class = "form-group">
+				<label for = "paymentAmount">Payment Amount ($)</label>
+				<input class = "form-control" id = "paymentAmount" placeholder = "Enter amount..." step = "0.01"
+					   type = "number">
+			</div>
+
+			<div class = "form-group">
+				<label for = "paymentDescription">Description</label>
+				<input class = "form-control" id = "paymentDescription" placeholder = "Payment description..."
+					   type = "text">
+			</div>
+
+			<button class = "btn btn-success" onclick = "processBookingPayment()">
+				<i class = "fas fa-credit-card"></i> Process Payment
+			</button>
+		</div>
+	</div>
+
+	<!-- User Payment/Refund -->
+	<div class = "card mb-3">
+		<h2 class = "text-lg fw-600 mb-2">User Payment/Refund</h2>
+		<div class = "payment-form">
+			<div class = "form-group">
+				<label for = "userIdentifier">User ID / Virtual ID / Social ID</label>
+				<div style = "display: flex; gap: 0.5rem;">
+					<input class = "form-control" id = "userIdentifier" placeholder = "Enter user identifier..."
+						   type = "text">
+					<button class = "btn btn-info" onclick = "loadUserInfo()">
+						<i class = "fas fa-search"></i> Load User
+					</button>
+				</div>
+			</div>
+
+			<div class = "user-info card" id = "userInfo"
+				 style = "background: var(--bg-input); border-left: 3px solid var(--accent); display: none;">
+				<div class = "info-grid grid grid-2 gap-1">
+					<div class = "info-item flex-between">
+						<span class = "label text-muted">Nickname:</span>
+						<span class = "text fw-500" id = "infoNickname"></span>
+					</div>
+					<div class = "info-item flex-between">
+						<span class = "label text-muted">Current Miles:</span>
+						<span class = "text fw-500" id = "infoMiles">0</span>
+					</div>
+				</div>
+			</div>
+
+			<div class = "form-group">
+				<label for = "userAmount">Amount (positive for refund, negative for payment)</label>
+				<input class = "form-control" id = "userAmount" placeholder = "Enter amount..." step = "10"
+					   type = "number">
+			</div>
+
+			<div class = "form-group">
+				<label for = "userDescription">Description</label>
+				<input class = "form-control" id = "userDescription" placeholder = "Transaction description..."
+					   type = "text">
+			</div>
+
+			<button class = "btn btn-primary" onclick = "processUserPayment()">
+				<i class = "fas fa-exchange-alt"></i> Process User Transaction
+			</button>
+		</div>
+	</div>
+
+	<!-- Flight Mass Payment -->
+	<div class = "card mb-3">
+		<h2 class = "text-lg fw-600 mb-2">Flight Mass Payment</h2>
+		<div class = "payment-form">
+			<div class = "form-group">
+				<label for = "flightNumber">Flight Number</label>
+				<input class = "form-control" id = "flightNumber" placeholder = "Enter flight number..." type = "text">
+			</div>
+
+			<div class = "form-group">
+				<label for = "massAmount">Amount per Passenger ($)</label>
+				<input class = "form-control" id = "massAmount" placeholder = "Enter amount..." step = "0.01"
+					   type = "number">
+			</div>
+
+			<div class = "form-group">
+				<label for = "massDescription">Description</label>
+				<input class = "form-control" id = "massDescription" placeholder = "Payment description..."
+					   type = "text">
+			</div>
+
+			<button class = "btn btn-warning mass-btn" onclick = "processMassPayment()"
+					style = "background: var(--warning); color: var(--bg);">
+				<i class = "fas fa-users"></i> Process Mass Payment
+			</button>
+		</div>
+	</div>
+
+	<!-- Transactions History -->
+	<div class = "card">
+		<h2 class = "text-lg fw-600 mb-2">Transactions History</h2>
+		<div class = "payment-form">
+			<div class = "form-group">
+				<label for = "searchUserId">Search by User ID</label>
+				<div style = "display: flex; gap: 0.5rem;">
+					<input class = "form-control" id = "searchUserId" placeholder = "Enter user ID..." type = "text">
+					<button class = "btn btn-info" onclick = "loadUserTransactions()">
+						<i class = "fas fa-search"></i> Load Transactions
+					</button>
+				</div>
+			</div>
+		</div>
+		<div class = "transactions-list mt-2" id = "transactionsList">
+			<div class = "text-muted text-center">Enter a user ID to view transactions</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_payments.js"></script>
+{% endblock %}

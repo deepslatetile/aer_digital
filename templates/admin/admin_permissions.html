@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-lock"></i> Permissions Management</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Permissions</span>
+		</div>
+	</div>
+
+	<div id = "adminAlerts"></div>
+
+	<!-- Search -->
+	<div class = "card mb-3">
+		<div class = "filters" style = "padding: 0; border: none; background: transparent;">
+			<div class = "filter-group">
+				<label for = "userSearch">Search User</label>
+				<input class = "form-control" id = "userSearch" placeholder = "Search by nickname or ID..."
+					   type = "text">
+			</div>
+			<button class = "btn btn-primary" onclick = "searchUsers()">
+				<i class = "fas fa-search"></i> Search
+			</button>
+			<button class = "btn btn-secondary" onclick = "clearSearch()">
+				<i class = "fas fa-times"></i> Clear
+			</button>
+		</div>
+	</div>
+
+	<!-- Users Table -->
+	<div class = "card">
+		<h2 class = "text-lg fw-600 mb-2">Users</h2>
+		<div class = "table-container">
+			<table class = "table" id = "usersTable">
+				<thead>
+				<tr>
+					<th>ID</th>
+					<th>Nickname</th>
+					<th>Group</th>
+					<th>Permissions</th>
+					<th>Actions</th>
+				</tr>
+				</thead>
+				<tbody id = "usersTableBody">
+				<tr>
+					<td class = "loading-cell text-center" colspan = "5">
+						<i class = "fas fa-spinner fa-spin"></i> Loading users...
+					</td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class = "pagination" id = "pagination"></div>
+	</div>
+</div>
+
+<!-- Permission Editor Modal -->
+<div class = "modal" id = "permissionModal">
+	<div class = "modal-content modal-lg" style = "max-width: 900px;">
+		<div class = "modal-header">
+			<h3>Edit Permissions: <span id = "modalUserName"></span></h3>
+			<button class = "modal-close" onclick = "closeModal()">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<form id = "permissionForm">
+				<input id = "editUserId" type = "hidden">
+
+				<div class = "permissions-grid grid grid-2 gap-2" id = "permissionsContainer">
+					<!-- Checkboxes rendered via JS -->
+				</div>
+
+				<div class = "form-actions flex gap-1 flex-wrap" style = "justify-content: flex-end;">
+					<button class = "btn btn-secondary" onclick = "closeModal()" type = "button">Cancel</button>
+					<button class = "btn btn-secondary" onclick = "selectAll()" type = "button">Select All</button>
+					<button class = "btn btn-secondary" onclick = "deselectAll()" type = "button">Deselect All</button>
+					<button class = "btn btn-primary" type = "submit">
+						<i class = "fas fa-save"></i> Save Permissions
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_permissions.js"></script>
+{% endblock %}

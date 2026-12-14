@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class = "section">
+	<div class = "admin-header">
+		<h1><i class = "fas fa-handshake"></i> Partners Management</h1>
+		<div class = "breadcrumb">
+			<a href = "/">Home</a>
+			<span class = "separator">/</span>
+			<a href = "/admin">Admin Panel</a>
+			<span class = "separator">/</span>
+			<span class = "current">Partners Management</span>
+		</div>
+	</div>
+
+	<div id = "adminAlerts"></div>
+
+	<div class = "admin-actions flex gap-1 flex-wrap mb-2">
+		<button class = "btn btn-primary" id = "addPartnerBtn">
+			<i class = "fas fa-plus"></i> Add New Partner
+		</button>
+		<button class = "btn btn-secondary" id = "refreshBtn">
+			<i class = "fas fa-sync-alt"></i> Refresh
+		</button>
+	</div>
+
+	<div class = "card">
+		<h2 class = "text-lg fw-600 mb-2">Partners List</h2>
+		<div class = "table-container">
+			<table class = "table" id = "partnersTable">
+				<thead>
+				<tr>
+					<th>Name</th>
+					<th>Type</th>
+					<th>Partnership</th>
+					<th>Since</th>
+					<th>Status</th>
+					<th>Actions</th>
+				</tr>
+				</thead>
+				<tbody id = "partnersTableBody">
+				<tr>
+					<td class = "loading-cell text-center" colspan = "6">
+						<i class = "fas fa-spinner fa-spin"></i> Loading partners data...
+					</td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+<!-- Partner Modal -->
+<div class = "modal" id = "partnerModal">
+	<div class = "modal-content">
+		<div class = "modal-header">
+			<h3 id = "modalTitle">Add New Partner</h3>
+			<button class = "modal-close">&times;</button>
+		</div>
+		<div class = "modal-body">
+			<form id = "partnerForm">
+				<input id = "partnerId" type = "hidden">
+
+				<div class = "form-row">
+					<div class = "form-group">
+						<label class = "required" for = "partnerName">Partner Name</label>
+						<input class = "form-control" id = "partnerName" name = "name" placeholder = "e.g., Boeing"
+							   required
+							   type = "text">
+					</div>
+					<div class = "form-group">
+						<label class = "required" for = "partnerType">Partner Type</label>
+						<select class = "form-control" id = "partnerType" name = "subgroup" required>
+							<option value = "">Select type</option>
+							<option value = "airline">Airline</option>
+							<option value = "catering">Catering</option>
+							<option value = "maintenance">Maintenance</option>
+							<option value = "technology">Technology</option>
+							<option value = "ground_handling">Ground Handling</option>
+							<option value = "other">Other</option>
+						</select>
+					</div>
+				</div>
+
+				<div class = "form-row">
+					<div class = "form-group">
+						<label for = "partnerRole">Partnership Type</label>
+						<input class = "form-control" id = "partnerRole" name = "role"
+							   placeholder = "e.g., Strategic Partner, Supplier"
+							   type = "text">
+					</div>
+					<div class = "form-group">
+						<label for = "partnerSince">Year of Partnership</label>
+						<input class = "form-control" id = "partnerSince" max = "2030" min = "1900"
+							   name = "years_experience" placeholder = "e.g., 2010" type = "number">
+					</div>
+				</div>
+
+				<div class = "form-row">
+					<div class = "form-group">
+						<label for = "partnerWebsite">Website URL</label>
+						<input class = "form-control" id = "partnerWebsite" name = "registration_number"
+							   placeholder = "e.g., https://boeing.com"
+							   type = "text">
+					</div>
+					<div class = "form-group">
+						<label for = "displayOrder">Display Order</label>
+						<input class = "form-control" id = "displayOrder" name = "display_order"
+							   placeholder = "Order in list"
+							   type = "number" value = "0">
+					</div>
+				</div>
+
+				<div class = "form-group">
+					<label for = "partnerDescription">Description</label>
+					<textarea class = "form-control" id = "partnerDescription" name = "description"
+							  placeholder = "Describe the partnership, what they provide, etc."
+							  rows = "4"></textarea>
+				</div>
+
+				<div class = "form-row">
+					<div class = "form-group">
+						<label for = "partnerImage">Logo/Image URL</label>
+						<input class = "form-control" id = "partnerImage" name = "image"
+							   placeholder = "URL to partner logo"
+							   type = "text">
+					</div>
+					<div class = "form-group">
+						<label for = "partnerLink">Learn More Link</label>
+						<input class = "form-control" id = "partnerLink" name = "link"
+							   placeholder = "URL to partner's page"
+							   type = "text">
+					</div>
+				</div>
+
+				<div class = "form-group">
+					<label for = "partnerStatus">Status</label>
+					<select class = "form-control" id = "partnerStatus" name = "is_active">
+						<option value = "true">Active</option>
+						<option value = "false">Inactive</option>
+					</select>
+				</div>
+
+				<input name = "about_group" type = "hidden" value = "partners">
+
+				<div class = "form-actions">
+					<button class = "btn btn-secondary" id = "cancelPartnerBtn" type = "button">Cancel</button>
+					<button class = "btn btn-primary" type = "submit">Save Partner</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src = "/static/js/admin/admin_partners.js"></script>
+{% endblock %}
