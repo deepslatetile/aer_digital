@@ -1,7 +1,11 @@
 import os
-
+import sqlite3
+import tempfile
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, render_template_string, Response, send_from_directory, session
+from flask import (
+	abort, Flask, redirect, render_template, render_template_string, request, Response, send_file,
+	send_from_directory, session
+	)
 
 from admin.admin_bookings import admin_bookings_bp
 from admin.admin_payments import admin_payments_bp
@@ -550,6 +554,39 @@ def admin_permissions():
 		return redirect('/')
 
 	return render_template('admin/admin_permissions.html')
+
+
+@app.route('/api/system/download-db', methods = ['GET'])
+def system_download_db():
+	expected_key = os.getenv('AERNETWORK_API_KEY')
+	provided_key = request.headers.get('X-Api-Key')
+
+	if not expected_key or provided_key != expected_key:
+		abort(403)
+
+	tmp_file = tempfile.NamedTemporaryFile(delete = False, suffix = '.db')
+	tmp_path = tmp_file.name
+	tmp_file.close()
+
+	try:
+		source_conn = get_db()
+		dest_conn = sqlite3.connect(tmp_path)
+		with dest_conn:
+			source_conn.backup(dest_conn)
+		dest_conn.close()
+
+		return send_file(
+				tmp_path,
+				as_attachment = True,
+				download_name = 'airline.db',
+				mimetype = 'application/x-sqlite3'
+				)
+	finally:
+		if os.path.exists(tmp_path):
+			try:
+				os.remove(tmp_path)
+			except OSError:
+				pass
 
 
 # ============================================
