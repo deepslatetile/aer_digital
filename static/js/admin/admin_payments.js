@@ -38,7 +38,7 @@ function displayBookingInfo(booking) {
     const servicesTotal = booking.pax_services.reduce((total, service) => total + (
         parseFloat(service.price) || 0
     ), 0);
-    document.getElementById('infoServicesTotal').textContent = `$${servicesTotal.toFixed(2)}`;
+    document.getElementById('infoServicesTotal').textContent = `${CURRENCY_SYMBOL}${servicesTotal.toFixed(2)}`;
 }
 
 async function loadUserInfo() {
@@ -201,7 +201,7 @@ async function processMassPayment() {
 
     const actionType = amount > 0 ? 'payment' : 'withdrawal';
 
-    if ( !confirm(`Process $${Math.abs(amount).toFixed(2)} ${actionType} for all valid bookings on flight ${flightNumber}?\nThis action cannot be undone.`) ) {
+    if ( !confirm(`Process ${CURRENCY_SYMBOL}${Math.abs(amount).toFixed(2)} ${actionType} for all valid bookings on flight ${flightNumber}?\nThis action cannot be undone.`) ) {
         return;
     }
 
@@ -291,7 +291,7 @@ function displayTransactions(transactions) {
         <div class="transaction-item card mb-1" style="border-left: 3px solid ${amount >= 0 ? 'var(--success)' : 'var(--danger)'};">
             <div class="transaction-header flex-between flex-wrap gap-1">
                 <div class="transaction-amount text-lg fw-600 ${amount >= 0 ? 'text-success' : 'text-danger'}">
-                    ${amount >= 0 ? '+' : ''}$${amount.toFixed(2)}
+                    ${amount >= 0 ? '+' : ''}${CURRENCY_SYMBOL}${amount.toFixed(2)}
                 </div>
                 <div class="transaction-date text-muted text-sm">${transaction.created_at_formatted}</div>
             </div>

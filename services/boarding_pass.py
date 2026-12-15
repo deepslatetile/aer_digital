@@ -25,6 +25,10 @@ def transliterate(text):
 	return ''.join(translit_dict.get(c.lower(), c) for c in text).upper()
 
 
+def cleanup_code(t):
+	return ''.join([i.upper() for i in t if i.upper() in 'QWERTYUIOPASDFGHJKLZXCVBNM'])[:3]
+
+
 def unix_to_readable(n):
 	dt = datetime.fromtimestamp(n, tz = timezone.utc)
 	return dt.strftime('%d.%m %H:%M')
@@ -46,17 +50,17 @@ def draw_default_boarding_pass(info):
 		print("Font aeroport.woff2 not found!")
 		fontS = fontM = fontB = ImageFont.load_default()
 
-	c_text = '#1F2937'
-	c_accent = '#16A34A'
+	c_text = '#0B1F3A'
+	c_accent = '#34D399'
 
 	dep_parts = info['departure'].strip().split(' ')
 	arr_parts = info['arrival'].strip().split(' ')
 
 	dep_city = " ".join(dep_parts[:-1])
-	dep_code = dep_parts[-1] if dep_parts else "---"
+	dep_code = cleanup_code(dep_parts[-1]) if dep_parts else "---"
 
 	arr_city = " ".join(arr_parts[:-1])
-	arr_code = arr_parts[-1] if arr_parts else "---"
+	arr_code = cleanup_code(arr_parts[-1]) if arr_parts else "---"
 
 	dt = datetime.fromtimestamp(info['flight_datetime'], tz = timezone.utc)
 	date_str = dt.strftime('%d %b %H:%M').upper()
@@ -142,6 +146,18 @@ def draw_default_boarding_pass(info):
 		pdf417_img = pdf417_img.convert('RGB')
 
 	img.paste(pdf417_img, (1600, 700))
+
+	logo_path = "static/images/logo_white_square.png"
+	if os.path.exists(logo_path):
+		logo = Image.open(logo_path).convert("RGBA")
+		logo = logo.resize((96, 96), Image.Resampling.LANCZOS)
+		img.paste(logo, (115, 115), mask = logo)
+
+	logo_path = "static/images/logo_white_square_dark.png"
+	if os.path.exists(logo_path):
+		logo = Image.open(logo_path).convert("RGBA")
+		logo = logo.resize((96, 96), Image.Resampling.LANCZOS)
+		img.paste(logo, (2040, 140), mask = logo)
 
 	return img
 

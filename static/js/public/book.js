@@ -594,7 +594,7 @@ function getSeatStatus(seatId) {
 }
 
 function createSeatHTML(seatId, seatLetter, status, seatClass, price) {
-    const priceDisplay = price > 0 ? '<div class="seat-price">${CURRENCY_SYMBOL}' + price + '</div>' : '';
+    const priceDisplay = price > 0 ? `<div class="seat-price">${CURRENCY_SYMBOL}` + price + '</div>' : '';
     const isSelected = bookingData.isEditMode && bookingData.selectedSeat === seatId;
 
     return '<div class="seat ' + seatClass + ' ' + status + (
@@ -633,7 +633,7 @@ function updateSeatInfo(seatId, price) {
     const priceAmount = document.getElementById('priceAmount');
 
     if ( seatDisplay ) seatDisplay.textContent = seatId;
-    if ( priceAmount ) priceAmount.textContent = '${CURRENCY_SYMBOL}' + price;
+    if ( priceAmount ) priceAmount.textContent = `${CURRENCY_SYMBOL}` + price;
     if ( priceInfo ) priceInfo.style.display = 'block';
 
     let detailsHTML = '';

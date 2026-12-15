@@ -2,13 +2,12 @@ import os
 import re
 from datetime import datetime, timezone
 
+from pdf417gen import encode, render_image
 from PIL import Image
 
 
-try:
-	from pdf417gen import encode, render_image
-except ImportError:
-	raise Exception("pdf417gen not installed")
+def cleanup_code(t):
+	return ''.join([i.upper() for i in t if i.upper() in 'QWERTYUIOPASDFGHJKLZXCVBNM'])[:3]
 
 
 def generate_pdf417(booking_id, flight_number, passenger_name, seat, serve_class, departure, arrival, flight_datetime):
@@ -34,14 +33,14 @@ def generate_pdf417(booking_id, flight_number, passenger_name, seat, serve_class
 		e_ticket = "E"
 
 		# 4. PNR (7 символов)
-		airline_ref = os.getenv("AIRLINE_REF_CODE", "24D").strip().upper().ljust(3, "X")[:3]
+		airline_ref = os.getenv("AIRLINE_REF_CODE", "AER").strip().upper().ljust(3, "X")[:3]
 		suffix = booking_id.strip().upper().ljust(4, "0")[:4]
 		pnr = f"{airline_ref}{suffix}"
 
 		# 5. Airports (6 символов)
-		dep_code = departure.strip().split()[-1].upper() if departure else "XXX"
-		arr_code = arrival.strip().split()[-1].upper() if arrival else "XXX"
-		airports = f"{dep_code[-3:]}{arr_code[-3:]}"
+		dep_code = cleanup_code(departure.strip().split()[-1].upper() if departure else "---")
+		arr_code = cleanup_code(arrival.strip().split()[-1].upper() if arrival else "---")
+		airports = f"{dep_code}{arr_code}"
 
 		# 6. Carrier + Flight (7 символов)
 		m = re.match(r'([A-Z]+)(\d+)', flight_number.upper())
